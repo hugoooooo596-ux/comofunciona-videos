@@ -1,6 +1,6 @@
 """Genera la narración (voz.wav) y los tiempos de cada palabra (palabras.json).
 
-Uso: python3 -I voz.py <carpeta_modelos_kokoro> <carpeta_salida>
+Uso: python3 -I voz.py <carpeta_modelos_kokoro> <carpeta_salida> [guion.json] [es|en]
 """
 import json, re, sys
 from pathlib import Path
@@ -10,20 +10,22 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 MODELOS, SALIDA = Path(sys.argv[1]), Path(sys.argv[2])
+GUION = sys.argv[3] if len(sys.argv) > 3 else "guion.json"
+LANG = sys.argv[4] if len(sys.argv) > 4 else "es"
 AQUI = Path(__file__).parent
 SR = 24000
 
 VOCES = {  # voz, velocidad
-    "narr": ("em_alex", 1.12),
-    "paco": ("em_santa", 1.05),
-    "lucia": ("ef_dora", 1.08),
-}
+    "es": {"narr": ("em_alex", 1.12), "paco": ("em_santa", 1.05), "lucia": ("ef_dora", 1.08)},
+    "en": {"narr": ("am_puck", 1.04), "gary": ("am_michael", 1.0), "lily": ("af_heart", 1.06)},
+}[LANG]
+KLANG = {"es": "es", "en": "en-us"}[LANG]
 PAUSA_SEG = 0.14      # entre trozos de una misma frase
 PAUSA_LINEA = 0.26    # entre frases
 PAUSA_EXTRA = {18: 0.30, 19: 0.25, 20: 0.35, 23: 0.25}  # antes de estas líneas (drama)
 
 k = Kokoro(str(MODELOS / "kokoro-v1.0.onnx"), str(MODELOS / "voices-v1.0.bin"))
-guion = json.loads((AQUI / "guion.json").read_text())
+guion = json.loads((AQUI / GUION).read_text())
 
 
 def recorta(a, umbral=0.012):
@@ -58,7 +60,9 @@ def silencios(a, min_dur=0.09, umbral=0.02):
 def peso(palabra):
     """Duración relativa aproximada de una palabra (grupos vocálicos ~ sílabas)."""
     limpia = re.sub(r"[^\wáéíóúüñ]", "", palabra.lower())
-    sil = len(re.findall(r"[aeiouáéíóúü]+", limpia)) or 1
+    sil = len(re.findall(r"[aeiouyáéíóúü]+", limpia)) or 1
+    if LANG == "en" and len(limpia) > 3 and limpia.endswith("e") and sil > 1:
+        sil -= 1
     return sil + 0.15 * len(limpia) / 4
 
 
@@ -110,7 +114,7 @@ for i, linea in enumerate(guion):
             audio.append(np.zeros(int(PAUSA_SEG * SR), dtype=np.float32))
             t += PAUSA_SEG
         voz, vel = VOCES[quien]
-        a, sr = k.create(texto, voice=voz, speed=vel, lang="es")
+        a, sr = k.create(texto, voice=voz, speed=vel, lang=KLANG)
         assert sr == SR
         a = recorta(a.astype(np.float32))
         if quien != "narr":  # los personajes un pelín más bajos que el narrador
