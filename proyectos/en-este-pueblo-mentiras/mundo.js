@@ -298,7 +298,7 @@ export function townHall(scene) {
   box(g, 3.6, 5.2, 0.3, new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#4e2f1b', roughness: 0.7 }), 0, 2.6, 0.12);
   for (const wx of [-12, -8.5, 8.5, 12]) { windowAt(g, wx, 3.9, 0, 2.2, 3.0, true); }
   for (const wx of [-12, -8.5, -4.5, 0, 4.5, 8.5, 12]) windowAt(g, wx, 10.0, 0, 2.0, 2.8);
-  plane(g, 9.5, 1.6, new THREE.MeshStandardMaterial({ map: signTex('AYUNTAMIENTO', { bg: '#1f3b66', border: '#e8c35a' }), roughness: 0.5 }), 0, 8.2, 0.3);
+  plane(g, 9.5, 1.6, new THREE.MeshStandardMaterial({ map: signTex('TOWN HALL', { bg: '#1f3b66', border: '#e8c35a' }), roughness: 0.5 }), 0, 8.2, 0.3);
   // torre del reloj
   const tw = 7;
   box(g, tw, 11, tw, wm, 0, h + 5.5, -depth / 2);
@@ -426,10 +426,10 @@ export function buildWorld(scene) {
   house(scene, { x: -29.3, z: 19, ry: Math.PI / 2, wall: '#e9dcc5', seed: 5, door: '#3f6b3a', h: 9.5, brick: true });
   // lado este (fachadas en x=29 mirando a -x)
   shop(scene, {
-    x: 29.3, z: -11, ry: -Math.PI / 2, wall: '#b8573e', seed: 7, sign: { text: 'CAFÉ LA PLAZA', bg: '#3a2a1f', border: '#f2d27a' },
+    x: 29.3, z: -11, ry: -Math.PI / 2, wall: '#b8573e', seed: 7, sign: { text: 'MAIN ST CAFÉ', bg: '#3a2a1f', border: '#f2d27a' },
   });
-  shop(scene, { x: 29.3, z: 0.5, ry: -Math.PI / 2, w: 7, h: 9.5, wall: '#f2cf6b', brick: false, seed: 8, sign: { text: 'PANADERÍA', bg: '#7a3e1e', border: '#ffffff' }, awning: ['#2f7d4a', '#ffffff'] });
-  shop(scene, { x: 29.3, z: 12, ry: -Math.PI / 2, wall: '#aebfcc', brick: false, seed: 9, h: 11, sign: { text: 'OFICINA DE EMPLEO', bg: '#1f3b66', border: '#ffffff' }, awning: ['#2f5d8a', '#e8eef5'] });
+  shop(scene, { x: 29.3, z: 0.5, ry: -Math.PI / 2, w: 7, h: 9.5, wall: '#f2cf6b', brick: false, seed: 8, sign: { text: 'BAKERY', bg: '#7a3e1e', border: '#ffffff' }, awning: ['#2f7d4a', '#ffffff'] });
+  shop(scene, { x: 29.3, z: 12, ry: -Math.PI / 2, wall: '#aebfcc', brick: false, seed: 9, h: 11, sign: { text: 'JOB CENTER', bg: '#1f3b66', border: '#ffffff' }, awning: ['#2f5d8a', '#e8eef5'] });
   // casas del sur (detrás de la carretera, mirando al norte)
   const southCols = ['#e8c6a0', '#c9d8b6', '#f1b8a0', '#d6c7e8', '#f0e2b6', '#b7d2dc', '#e6b7b7'];
   for (let i = 0; i < 7; i++) house(scene, { x: -39 + i * 13, z: 47, ry: Math.PI, wall: southCols[i], seed: 20 + i, h: 8 + (i % 3), w: 12 });
@@ -453,12 +453,12 @@ export function buildWorld(scene) {
     const poster = canvasTex(256, 340, (cg, w, h) => {
       cg.fillStyle = '#fff8e8'; cg.fillRect(0, 0, w, h);
       cg.strokeStyle = '#c62f2f'; cg.lineWidth = 10; cg.strokeRect(6, 6, w - 12, h - 12);
-      cg.fillStyle = '#c62f2f'; cg.textAlign = 'center'; cg.font = `700 44px ${FONT}`; cg.fillText('PROHIBIDO', w / 2, 62);
+      cg.fillStyle = '#c62f2f'; cg.textAlign = 'center'; cg.font = `700 44px ${FONT}`; cg.fillText('NO POKER', w / 2, 62);
       cg.strokeStyle = '#222'; cg.lineWidth = 4;
       [[-38, -0.25, 'A'], [0, 0, '7'], [38, 0.25, 'K']].forEach(([dx, a, l]) => { cg.save(); cg.translate(w / 2 + dx, 170); cg.rotate(a); cg.fillStyle = '#ffffff'; rrect(cg, -32, -46, 64, 92, 8); cg.fill(); cg.stroke(); cg.fillStyle = '#c62f2f'; cg.font = `700 36px ${FONT}`; cg.fillText(l, 0, 12); cg.restore(); });
       cg.strokeStyle = '#c62f2f'; cg.lineWidth = 14; cg.beginPath(); cg.arc(w / 2, 170, 78, 0, 7); cg.stroke();
       cg.beginPath(); cg.moveTo(w / 2 - 55, 115); cg.lineTo(w / 2 + 55, 225); cg.stroke();
-      cg.fillStyle = '#222'; cg.font = `700 46px ${FONT}`; cg.fillText('EL PÓKER', w / 2, 300);
+      cg.fillStyle = '#222'; cg.font = `700 46px ${FONT}`; cg.fillText('ALLOWED', w / 2, 300);
     });
     const g = new THREE.Group();
     const wd = new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#8a5a33', roughness: 0.7 });
@@ -476,7 +476,7 @@ export function buildWorld(scene) {
   // mesa de entrevistas
   box(scene, 2.2, 0.2, 3.4, new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#8a5a33', roughness: 0.6 }), 23.6, 2.5, 12);
   for (const [dx, dz] of [[-0.9, -1.5], [0.9, -1.5], [-0.9, 1.5], [0.9, 1.5]]) box(scene, 0.2, 2.4, 0.2, M('#444'), 23.6 + dx, 1.2, 12 + dz);
-  plane(scene, 2.6, 0.7, new THREE.MeshStandardMaterial({ map: signTex('ENTREVISTAS', { bg: '#ffffff', fg: '#1f3b66', border: '#1f3b66' }), roughness: 0.6 }), 22.45, 2.1, 12, -Math.PI / 2);
+  plane(scene, 2.6, 0.7, new THREE.MeshStandardMaterial({ map: signTex('INTERVIEWS', { bg: '#ffffff', fg: '#1f3b66', border: '#1f3b66' }), roughness: 0.6 }), 22.45, 2.1, 12, -Math.PI / 2);
   // colinas lejanas y nubes
   const hillM = M('#5f9548', { flat: true });
   [[-160, -170, 90], [10, -200, 110], [170, -160, 95], [-200, 40, 80], [210, 60, 90], [0, 220, 100]].forEach(([x, z, r]) => {

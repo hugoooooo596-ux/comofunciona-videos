@@ -93,33 +93,33 @@ const face = (fromX, fromZ, toX, toZ) => Math.atan2(toX - fromX, toZ - fromZ);
 let T = {};
 function computeTimes() {
   T = {
-    popTomas: w(1, 8) + 0.12,
+    popTomas: w(1, 8) + 0.06,
     popKid: w(2, 3) + 0.02,
-    popPaco: w(3, 8) + 0.02,
-    bonk1: w(4, 10) - 0.05, bonk2: w(4, 14) - 0.02,
-    popCand: w(5, 7) + 0.25,
-    tenSec: w(5, 11),
-    pum1: w(16, 10), pum2: w(16, 11), pum3: w(16, 12),
+    popPaco: w(3, 9) + 0.02,
+    bonk1: w(4, 11) - 0.05, bonk2: w(4, 14) - 0.02,
+    popCand: w(5, 6) + 0.25,
+    tenSec: w(5, 8),
+    pum1: w(16, 9), pum2: w(16, 10), pum3: w(16, 11),
     dusk0: Ls(16) + 0.05, dusk1: Ls(16) + 1.6,
-    turnHeads: w(16, 2),
+    turnHeads: w(16, 3),
     mayorTurn0: Ls(19) - 0.05, mayorTurn1: w(19, 5),
     mayorWalk: Ls(22) - 0.2,
   };
   // cortes de plano
   T.cut = [
     0,
-    w(1, 11),           // 1 -> 2 revelación
+    w(1, 10),           // 1 -> 2 revelación
     Ls(2) - 0.12,       // niño
     w(3, 0) - 0.1,      // Paco y la suegra
     w(3, 6),            // primer plano Paco
     Ls(4) - 0.1,        // Ramón caminando
     w(4, 6),            // puerta
     Ls(5) - 0.1,        // cartel póker
-    w(5, 5),            // entrevista
+    w(5, 4),            // entrevista
     Ls(6) - 0.1,        // torre hacia abajo
-    w(6, 8),            // 47
+    w(6, 9),            // 47
     Ls(7) - 0.08,       // alcalde jura
-    w(7, 6),            // el pueblo se ríe
+    w(7, 7),            // el pueblo se ríe
     Ls(8) - 0.1,        // yo
     w(8, 4),            // catorce años
     Ls(9) - 0.12,       // madre
@@ -127,14 +127,14 @@ function computeTimes() {
     Ls(11) - 0.1,       // di una mentira
     w(11, 5),           // delante de todos
     Ls(12) - 0.1,       // pingüino
-    w(12, 4),           // nada (cenital)
+    w(12, 5),           // nada (cenital)
     Ls(13) - 0.08,      // brócoli
-    w(13, 4),           // nada (gente)
+    w(13, 3),           // nada (gente)
     Ls(14) - 0.08,      // deberes
     w(14, 6),           // nada de nada
     Ls(15) - 0.1,       // Lucía blanca
     Ls(16) - 0.1,       // oímos algo
-    w(16, 10) - 0.25,   // pum pum pum
+    w(16, 9) - 0.25,    // pum pum pum
     Ls(17) - 0.1,       // tres bloques más
     Ls(18) - 0.15,      // cincuenta
     Ls(19) - 0.1,       // se giró
@@ -165,7 +165,7 @@ function states(t) {
   // --- alcalde
   {
     let st = { x: MAYOR[0], z: MAYOR[1], y: MAYOR_Y, ry: 0, pose: 'idle', face: 'neutral', sway: 0.2 };
-    if (t >= cut[11] && t < cut[12]) Object.assign(st, { pose: 'chest', talk: t > w(7, 0) && t < we(7, 5), face: 'sad' });
+    if (t >= cut[11] && t < cut[12]) Object.assign(st, { pose: 'chest', talk: t > w(7, 0) && t < we(7, 6), face: 'sad' });
     if (t >= cut[12] && t < cut[13]) Object.assign(st, { pose: 'shrug', face: 'sad' });
     if (t >= cut[9] && t < cut[11]) Object.assign(st, { face: 'neutral', pose: 'idle' });
     if (t >= cut[26] && t < T.mayorTurn0) Object.assign(st, { ry: Math.PI, look: [0, 40, -40], face: 'stern', pitchK: 0.15 });
@@ -195,7 +195,7 @@ function states(t) {
       if (t < cut[19]) st.face = 'neutral';
       if (t >= cut[19] && t < cut[20]) Object.assign(st, { pose: 'penguin', face: 'grin', talk: t < we(12, 2) });
       if (t >= cut[20] && t < cut[21]) Object.assign(st, { face: 'neutral', look: [-2.4, 14, 13] });
-      if (t >= cut[21] && t < cut[22]) Object.assign(st, { pose: 'hold', prop: true, face: 'forced', talk: t < we(13, 3) });
+      if (t >= cut[21] && t < cut[22]) Object.assign(st, { pose: 'hold', prop: true, face: 'forced', talk: t < we(13, 2) });
       if (t >= cut[22] && t < cut[23]) Object.assign(st, { pose: 'hold', prop: true, face: 'neutral' });
       if (t >= cut[23] && t < cut[25]) Object.assign(st, { pose: 'chest', face: 'smug', talk: t < we(14, 5) });
       if (t >= cut[25] && t < cut[26]) Object.assign(st, { face: 'worried' });
@@ -226,7 +226,7 @@ function states(t) {
 
   // --- Paco y su suegra (terraza del café)
   S.paco = { x: 24.7, z: -9.5, ry: -0.8, pose: 'eat', face: 'forced', look: null, headYaw: -0.3 };
-  if (t >= w(3, 0) - 0.05 && t < we(3, 4)) Object.assign(S.paco, { pose: 'sitTalk', talk: true });
+  if (t >= w(3, 0) - 0.05 && t < we(3, 3)) Object.assign(S.paco, { pose: 'sitTalk', talk: true });
   if (t >= T.popPaco) Object.assign(S.paco, { face: 'worried', pose: 'sit', look: null, headYaw: 0.1 });
   S.suegra = { x: 22.6, z: -10.8, ry: 0.75, pose: 'sit', face: t >= T.popPaco + 0.1 ? 'angry' : 'proud', look: [24.7, 4.4, -9.5] };
 
@@ -261,7 +261,7 @@ function states(t) {
   // --- entrevista
   S.boss = { x: 25.2, z: 12, ry: -Math.PI / 2 + 0.45, pose: 'sit', face: 'neutral', look: [22.0, 4.2, 12] };
   if (t > T.popCand + 0.25) Object.assign(S.boss, { pose: 'sitPoint', face: 'stern' });
-  S.cand = { x: 22.0, z: 12, ry: Math.PI / 2 - 0.45, pose: 'sitTalk', talk: t > w(5, 6) && t < T.popCand - 0.05, face: 'smile', look: [25.2, 4.2, 12] };
+  S.cand = { x: 22.0, z: 12, ry: Math.PI / 2 - 0.45, pose: 'sitTalk', talk: t > w(5, 5) && t < T.popCand - 0.05, face: 'smile', look: [25.2, 4.2, 12] };
   if (t > T.popCand) Object.assign(S.cand, { pose: 'sit', talk: false, face: 'shock' });
   if (t > T.tenSec - 0.25) {
     const p = pathAt(t, [[T.tenSec - 0.25, 22.0, 12], [T.tenSec + 0.2, 21.6, 13.6], [T.tenSec + 3, 20.8, 22]]);
@@ -395,33 +395,33 @@ function stickers() {
   const top = (id, dy = 1.2) => () => { const v = C[id].topWorld(); v.y += dy; return v; };
   const at = (x, y, z) => () => V(x, y, z);
   const add = (t0, dur, text, anchor, o = {}) => STICK.push({ t0, t1: t0 + dur, text, anchor, ...o });
-  add(T.popTomas, 0.75, '¡PUM!', top('tomas', 0.9), { size: 96, rot: -0.12 });
-  add(T.popKid, 0.8, 'pum', top('kid', 0.7), { size: 62, rot: 0.1 });
-  add(T.popPaco, 0.85, '¡PUM!', top('paco', 0.8), { size: 110, rot: 0.1 });
-  add(T.bonk1, 0.55, '¡BONK!', at(-28.6, 13.5, -17), { size: 100, rot: -0.15, color: '#ff6a3d' });
-  add(T.bonk2, 0.55, '¡BONK!', at(-28.6, 13.5, -17), { size: 112, rot: 0.12, color: '#ff6a3d' });
-  add(T.popCand, 0.7, '¡PUM!', top('cand', 0.8), { size: 90, rot: -0.1 });
-  add(T.tenSec, 0.9, '10 SEG', at(23.6, 6.6, 12), { size: 110, rot: -0.06, clock: true, color: '#ffffff' });
-  add(w(6, 8), Le(6) - w(6, 8) + 0.25, '47', at(0, 25, -23.7), { size: 200, rot: 0.05, color: '#ffd400', box: true });
-  add(w(7, 6) + 0.1, 1.3, 'JAJAJA', at(0, 9.5, -14.5), { size: 110, rot: -0.08, color: '#ffffff' });
-  add(w(8, 7), 1.1, '0', top('hero', 1.0), { size: 170, rot: -0.05, color: '#ffd400', box: true });
-  add(w(9, 7), 1.2, '♥', top('mom', 0.4), { size: 120, heart: true });
+  add(T.popTomas, 0.75, 'POP!', top('tomas', 0.9), { size: 96, rot: -0.12 });
+  add(T.popKid, 0.8, 'pop', top('kid', 0.7), { size: 62, rot: 0.1 });
+  add(T.popPaco, 0.85, 'POP!', top('paco', 0.8), { size: 110, rot: 0.1 });
+  add(T.bonk1, 0.55, 'BONK!', at(-28.6, 13.5, -17), { size: 100, rot: -0.15, color: '#ff6a3d' });
+  add(T.bonk2, 0.55, 'BONK!', at(-28.6, 13.5, -17), { size: 112, rot: 0.12, color: '#ff6a3d' });
+  add(T.popCand, 0.7, 'POP!', top('cand', 0.8), { size: 90, rot: -0.1 });
+  add(T.tenSec, 0.9, '10 SEC', at(23.6, 6.6, 12), { size: 110, rot: -0.06, clock: true, color: '#ffffff' });
+  add(w(6, 9), Le(6) - w(6, 9) + 0.25, '47', at(0, 25, -23.7), { size: 200, rot: 0.05, color: '#ffd400', box: true });
+  add(w(7, 7) + 0.1, 1.3, 'HAHAHA', at(0, 9.5, -14.5), { size: 110, rot: -0.08, color: '#ffffff' });
+  add(w(8, 8), 1.1, '0', top('hero', 1.0), { size: 170, rot: -0.05, color: '#ffd400', box: true });
+  add(w(9, 5), 1.2, '♥', top('mom', 0.4), { size: 120, heart: true });
   add(w(10, 4), 0.9, '???', top('lucia', 0.9), { size: 110, rot: 0.08, color: '#ffffff' });
-  add(w(12, 4) + 0.05, 0.5, '...', top('hero', 0.6), { size: 120, color: '#ffffff' });
-  add(w(13, 4) + 0.05, 0.45, '...', at(0, 10, 6), { size: 120, color: '#ffffff' });
+  add(w(12, 5) + 0.05, 0.5, '...', top('hero', 0.6), { size: 120, color: '#ffffff' });
+  add(w(13, 3) + 0.05, 0.45, '...', at(0, 10, 6), { size: 120, color: '#ffffff' });
   add(w(14, 6), 0.9, '!!!', at(0, 10, 6), { size: 140, rot: 0.06, color: '#ff4a3d' });
-  add(T.pum1, 0.5, 'PUM', () => C.mayor.topWorld().add(V(-2.8, -0.5, 0)), { size: 100, rot: -0.15 });
-  add(T.pum2, 0.5, 'PUM', () => C.mayor.topWorld().add(V(2.6, 0.4, 0)), { size: 110, rot: 0.12 });
-  add(T.pum3, 0.6, 'PUM', () => C.mayor.topWorld().add(V(-0.2, 1.6, 0)), { size: 124, rot: -0.05 });
+  add(T.pum1, 0.5, 'POP', () => C.mayor.topWorld().add(V(-2.8, -0.5, 0)), { size: 100, rot: -0.15 });
+  add(T.pum2, 0.5, 'POP', () => C.mayor.topWorld().add(V(2.6, 0.4, 0)), { size: 110, rot: 0.12 });
+  add(T.pum3, 0.6, 'POP', () => C.mayor.topWorld().add(V(-0.2, 1.6, 0)), { size: 124, rot: -0.05 });
   add(Ls(18) - 0.02, Le(18) - Ls(18) + 0.7, '50', at(0, 28, -23.7), { size: 260, rot: -0.04, color: '#ff4a3d', box: true });
   add(Ls(23) - 0.05, END - Ls(23), 'sweat', () => C.hero.topWorld().add(V(0.9, -0.6, 0.6)), { drop: true, size: 60 });
-  add(Le(23) + 0.12, END - Le(23), '¿PARTE 2?', null, { size: 120, rot: -0.04, screen: [540, 560], color: '#ffd400' });
+  add(Le(23) + 0.12, END - Le(23), 'PART 2?', null, { size: 120, rot: -0.04, screen: [540, 560], color: '#ffd400' });
   for (const s of STICK) {
-    if (s.text === '¡PUM!' || s.text === 'pum') EVENTS.pop.push(s.t0);
+    if (s.text === 'POP!' || s.text === 'pop') EVENTS.pop.push(s.t0);
   }
 }
 
-const HL = new Set(['mentira', 'bloque', 'cabeza', 'pequeña', 'pequeño', 'tarta', 'pum', 'gordas', 'puerta', 'póker', 'diez', 'segundos', 'alcalde', 'cuarenta', 'siete', 'ninguno', 'ríe', 'yo', 'catorce', 'solo', 'sincero', 'lucía', 'todos', 'pingüino', 'nada', 'brócoli', 'deberes', 'blanca', 'plaza', 'tres', 'cincuenta', 'despacio', 'mí', 'nunca', 'mentido', 'mentiras', 'ahora', 'cuántos', 'suegra', 'entrevistas', 'ramón', 'paco', 'madre']);
+const HL = new Set(['lie', 'block', 'head', 'small', 'cake', 'pop', 'big', 'door', 'poker', 'ten', 'seconds', 'mayor', 'forty-seven', 'none', 'laughs', 'me', 'fourteen', 'single', 'honest', 'lily', 'everyone', 'penguin', 'nothing', 'broccoli', 'homework', 'pale', 'square', 'three', 'fifty', 'slowly', 'never', 'lies', 'now', 'best', 'blocks', 'gary', 'ron', 'mom', 'interviews']);
 let CHUNKS = [];
 function buildChunks() {
   const clean = (s) => s.replace(/[«»"]/g, '');
@@ -440,7 +440,7 @@ function buildChunks() {
     const next = CHUNKS[i + 1];
     let e = ws[ws.length - 1].e + 0.25;
     if (next) e = Math.min(e, next[0].s);
-    let hi = ws.findIndex((x) => HL.has(x.txt.toLowerCase().replace(/[^a-záéíóúüñ]/g, '')));
+    let hi = ws.findIndex((x) => HL.has(x.txt.toLowerCase().replace(/[^a-záéíóúüñ'-]/g, '')));
     return { ws, s, e, hi };
   });
 }
@@ -629,10 +629,10 @@ window.prepare = async function () {
   EVENTS.bigpop.push(T.pum1, T.pum2, T.pum3);
   EVENTS.bonk.push(T.bonk1, T.bonk2);
   EVENTS.ding.push(T.tenSec);
-  EVENTS.sting.push(w(14, 6), w(6, 8));
-  EVENTS.boom.push(T.dusk0, Ls(18) - 0.02, w(19, 7));
+  EVENTS.sting.push(w(14, 6), w(6, 9));
+  EVENTS.boom.push(T.dusk0, Ls(18) - 0.02, w(19, 8));
   EVENTS.whoosh.push(T.cut[1], T.cut[9], T.cut[18], T.cut[33]);
-  EVENTS.laugh.push(w(7, 6));
+  EVENTS.laugh.push(w(7, 7));
   // pasos del alcalde
   for (let t = T.mayorWalk + 0.1; t < T.mayorWalk + 5.8; t += 0.42) EVENTS.step.push(t);
 
