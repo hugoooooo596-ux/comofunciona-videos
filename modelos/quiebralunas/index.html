@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Quiebralunas</title>
+<meta name="claude:search" content="Visor 3D interactivo de Quiebralunas, un mandoble matademonios original en estilo vóxel: hoja con punta de luna creciente, filo de hueso, runas doradas y un ojo sellado en la guarda. Se gira arrastrando y tiene botones para lanzar efectos: tajo, cazar un demonio, luna llena, materializar, aura, rayos y despiece con nombres. Escena nocturna verde azulada con una gran luna rota. También: voxel sword, greatsword, arma de fantasía, VFX.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Pixelify+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f4346;--deep:#0a2f33;--bone:#f8f0da;--gold:#ffc95a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--bone);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;padding:22px max(20px,3vw);pointer-events:none;max-width:21rem}
+h1{font:600 clamp(34px,6vw,52px)/1 "Pixelify Sans",ui-monospace,monospace;margin:0 0 8px}
+header p{margin:0;text-shadow:0 1px 6px var(--deep)}
+#bar{position:fixed;inset:auto 0 0;padding:14px max(16px,3vw) 18px;background:var(--deep);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center}
+#bar div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:700 16px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:3px;cursor:pointer;background:var(--gold);color:#2a1a05;box-shadow:inset 0 -4px #d3913a}
+button:hover{background:#ffdc8f}button:active{box-shadow:inset 0 3px #d3913a}
+button[aria-pressed]{background:#1a5a5c;color:var(--bone);box-shadow:inset 0 -4px #134547}
+button[aria-pressed]:hover{background:#226c6e}
+button[aria-pressed=true]{background:#8a5be0;color:#fff;box-shadow:inset 0 -4px #5c37a8}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tag{position:fixed;left:0;top:0;background:var(--bone);color:#1c2b3a;font-weight:700;font-size:15px;line-height:1.2;padding:6px 10px;border-radius:3px;pointer-events:none;opacity:0;transition:opacity .3s;max-width:165px}
+.tag small{display:block;font-weight:500;font-size:13px}
+#msg{position:fixed;inset:35% 20px auto;text-align:center;font-size:18px}
+@media(max-width:600px){header{padding:14px 16px}header p{font-size:15px;max-width:15rem}#bar{gap:8px;padding:10px 10px 12px}button{padding:0 11px;font-size:15px}.tag{max-width:122px;font-size:14px;padding:5px 8px}}
+</style></head><body>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="Modelo 3D de la espada. Arrastra o usa las flechas para girarla."></canvas></div>
+<header><h1>Quiebralunas</h1><p>Mandoble matademonios de <span id="n">19.000</span> vóxeles. Arrastra para girarlo, rueda o pellizco para acercarte.</p></header>
+<div id="tags"></div>
+<nav id="bar" aria-label="Efectos">
+<div><button id="slash">Tajo</button><button id="hunt">Cazar demonio</button><button id="moon">Luna llena</button><button id="build">Materializar</button></div>
+<div><button id="aura" aria-pressed="true">Aura</button><button id="arcs" aria-pressed="true">Rayos</button><button id="shards" aria-pressed="true">Fragmentos</button><button id="split" aria-pressed="false">Despiece</button></div>
+</nav>
+<p id="msg">Cargando la espada…</p>
+<script src="sword-data.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="visor.js"></script>
+</body></html>
