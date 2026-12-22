@@ -7,9 +7,9 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 // ---------- CONFIG ----------
 const CFG = {
-  auraPorSeg: 95, rayosCada: [.5, 1.6], fragmentos: 26, bloom: .55,
-  giroIdle: -.42, alto: 262,            // inclinación en reposo y alto visible (en vóxeles)
-  oro: [2.4, 1.35, .38], blanco: [3, 2.5, 1.5], lila: [1.25, .62, 2.5], humo: [.42, .2, .7],
+  auraPorSeg: 95, rayosCada: [.5, 1.6], fragmentos: 26, bloom: .26,
+  giroIdle: -.42, alto: 238,            // inclinación en reposo y alto visible (en vóxeles)
+  oro: [1.35, .72, .16], blanco: [1.5, 1.2, .62], lila: [.72, .4, 1.4], humo: [.3, .14, .5],
 };
 const $ = i => document.getElementById(i), S = window.SWORD;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,16 +21,16 @@ const C = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
 let renderer;
 try { renderer = new THREE.WebGLRenderer({canvas: $('c'), antialias: false, powerPreference: 'high-performance'}); }
 catch (e) { $('msg').textContent = 'Este navegador no tiene WebGL activo, así que no puede mostrar el modelo 3D.'; throw e; }
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.LinearToneMapping;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 10, 6000);
 scene.background = C('#0f4346'); scene.fog = new THREE.Fog('#0f4346', 900, 2300);
 const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4}));
-const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), CFG.bloom, .55, 1);
+const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), CFG.bloom, .4, 1);
 comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
 
-scene.add(new THREE.HemisphereLight('#cfe9e2', '#3a2a5c', 1.5));
-const key = new THREE.DirectionalLight('#fff0d0', 2.9); key.position.set(-.7, .8, 1); scene.add(key);
-const rim = new THREE.DirectionalLight('#7fe0d8', 2.2); rim.position.set(1, .3, -.8); scene.add(rim);
+scene.add(new THREE.HemisphereLight('#cfe9e2', '#4a3a6c', 1.9));
+const key = new THREE.DirectionalLight('#fff3dc', 3.3); key.position.set(-.7, .8, 1); scene.add(key);
+const rim = new THREE.DirectionalLight('#7fe0d8', 1.8); rim.position.set(1, .3, -.8); scene.add(rim);
 
 // ---------- MATERIAL VÓXEL: bisel oscuro en cada cubo, dispersión y vaivén en el shader ----------
 const U = {uT: {value: 0}, uBurst: {value: 0}, uPow: {value: 1}};
@@ -49,7 +49,7 @@ function voxMat(glow, sway = 0) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT,uPow; varying vec2 vU; varying float vY;')
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 q=min(vU,1.-vU); float e=min(q.x,q.y);` + (glow
-        ? 'float w=.5+.5*sin(vY*.075-uT*2.6); diffuseColor.rgb*=(.8+1.25*w*w*w)*uPow*mix(.8,1.,smoothstep(0.,.12,e));'
+        ? 'float w=.5+.5*sin(vY*.075-uT*2.6); diffuseColor.rgb*=(.62+.6*w*w*w)*(.55+.45*uPow)*mix(.8,1.,smoothstep(0.,.12,e));'
         : 'diffuseColor.rgb*=mix(.76,1.03,smoothstep(.0,.13,e));'));
   };
   m.customProgramCacheKey = () => 'vox' + glow; return m;
@@ -82,8 +82,8 @@ S.parts.forEach((n, i) => {
 const ORB = V3(9, 152, 0), EYE = V3(0, 40, 7);
 parts.Luna.children.forEach(m => { m.position.copy(ORB).negate(); }); // gira sobre su centro
 const orb = new THREE.Group(); parts.Luna.children.slice().forEach(m => orb.add(m)); orb.position.copy(ORB); parts.Luna.add(orb);
-const orbLight = new THREE.PointLight('#ffcf6a', 9000, 160, 1.7); orb.add(orbLight);
-const eyeLight = new THREE.PointLight('#9d6bff', 5000, 90, 1.7); eyeLight.position.set(0, 40, 16); hinge.add(eyeLight);
+const orbLight = new THREE.PointLight('#ffcf6a', 1500, 160, 1.7); orb.add(orbLight);
+const eyeLight = new THREE.PointLight('#9d6bff', 500, 90, 1.7); eyeLight.position.set(0, 40, 16); hinge.add(eyeLight);
 
 // Fragmentos de luna en órbita alrededor de la guarda
 const shardG = new THREE.Group(); hinge.add(shardG);
@@ -201,8 +201,8 @@ function doSwing(t, yaw) {
     for (let i = 1; i <= n; i++) {
       const f = i / n; pose.z = lerp(lastRot[0], z, f); pose.x = lerp(lastRot[1], x, f); pose.d = lerp(lastRot[2], d, f); applyPose(yaw, 0);
       for (let k = 0; k < 15; k++) {
-        const h = k / 14, p = world(-14 + rnd(-2, 2), lerp(66, 174, h), rnd(-1.5, 1.5));
-        trail.add(p, {life: .12 + h * h * .42, s: 1.4 + h * 4.6, a: h > .8 ? CFG.blanco : CFG.oro, b: h > .45 ? CFG.oro : CFG.lila, spin: 0});
+        const h = k / 14, p = world(-14 + rnd(-2, 2), lerp(84, 176, h), rnd(-1.5, 1.5));
+        trail.add(p, {life: .07 + h * h * .3, s: 1.2 + h * 4, a: h > .9 ? CFG.blanco : h > .55 ? CFG.oro : CFG.lila, b: h > .8 ? CFG.oro : CFG.humo, spin: 0});
       }
       if (Math.random() < .5) fx.add(world(-18, rnd(90, 174), 0), {vx: rnd(-60, 60), vy: rnd(-30, 90), vz: rnd(20, 90), g: -90, life: rnd(.4, 1), s: rnd(1, 3)});
     }
@@ -236,7 +236,7 @@ function act(dt, yaw) {
     const f = clamp(t / 1.9); st.cam = lerp(st.cam, 1.14, dt * 3); pose.z = lerp(R0, 0, ease(clamp(t / 1.1)) * (1 - ease(clamp((t - 3.1) / .85))));
     st.light = t < 3.3 ? f : 0;
     if (t < 1.9) { st.pow = 1 + f * 1.6; for (let j = 0; j < 7; j++) { const a = rnd(6.283), r = rnd(70, 190), o = wOrb(); fx.add(V3(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, rnd(-60, 60)), {life: rnd(.5, .95), seek: wOrb, s: rnd(1.4, 3.8), a: CFG.lila, b: CFG.blanco}); } }
-    at('b', 1.95, () => { const o = wOrb(); st.flash = calm ? 0 : .8; st.shake = calm ? 0 : 9; st.pow = 3.4; ring(o, 120, 520, CFG.oro, {p: {s: 7}}); ring(o, 80, 300, CFG.lila); ring(world(0, 40, 0), 110, 420, CFG.oro, {flat: .16, deep: 1}); sparks(o, 160, 380, CFG.oro, 3.4); });
+    at('b', 1.95, () => { const o = wOrb(); st.flash = calm ? 0 : .4; st.shake = calm ? 0 : 9; st.pow = 3.4; ring(o, 120, 520, CFG.oro, {p: {s: 7}}); ring(o, 80, 300, CFG.lila); ring(world(0, 40, 0), 110, 420, CFG.oro, {flat: .16, deep: 1}); sparks(o, 160, 380, CFG.oro, 3.4); });
     if (t > 1.95 && t < 3.1) { st.pow = 2.6; for (let j = 0; j < 22; j++) { const y = rnd(-150, 230), a = rnd(6.283), r = rnd(10, 26) * (1 - (t - 1.95) * .5); fx.add(V3(Math.cos(a) * r, y, Math.sin(a) * r), {vy: rnd(160, 420), life: rnd(.2, .5), s: rnd(2, 5), a: Math.random() < .3 ? CFG.lila : CFG.blanco, spin: 0}); } }
   }
   if (k === 'build') {
@@ -252,7 +252,7 @@ const TAGS = [['Hoja', 'Filo de hueso', 'mellado en batalla', -15, 100, -1], ['H
   .map(a => { const e = document.createElement('div'), s = document.createElement('small'); e.className = 'tag'; e.textContent = a[1]; s.textContent = a[2]; e.append(s); $('tags').append(e); return {part: a[0], p: V3(a[3], a[4], 4), side: a[5], e}; });
 function labels(w, h) {
   for (const s of [-1, 1]) {
-    const L = TAGS.filter(t => t.side === s); let prev = 1e9;
+    const L = TAGS.filter(t => t.side === s); let prev = h;
     for (const t of L) { const v = parts[t.part].localToWorld(t.p.clone()).project(cam); t.x = (v.x + 1) * w / 2; t.y = (1 - v.y) * h / 2; t.w ??= 0; }
     L.sort((a, b) => b.y - a.y).forEach(t => {
       t.w = t.e.offsetWidth; const H = t.e.offsetHeight, y = Math.min(t.y - H / 2, prev - H - 6); prev = y;
@@ -262,7 +262,7 @@ function labels(w, h) {
 }
 
 // ---------- CONTROLES ----------
-function toggle(k) { on[k] = !on[k]; $(k).setAttribute('aria-pressed', on[k]); }
+function toggle(k) { on[k] = !on[k]; document.body.classList.toggle('split', on.split); $(k).setAttribute('aria-pressed', on[k]); }
 ['aura', 'arcs', 'shards', 'split'].forEach(k => $(k).onclick = () => { if (k === 'split' && st.act) return; toggle(k); });
 ['slash', 'hunt', 'moon', 'build'].forEach(k => $(k).onclick = () => start(k));
 const ptr = new Map(), cv = $('c'); let pinch = 0, idle = 9;
@@ -282,9 +282,9 @@ cv.onkeydown = e => {
 };
 let W = 0, H = 0;
 function size() {
-  W = innerWidth; H = innerHeight; const r = Math.min(devicePixelRatio, W < 700 ? 1.5 : 1.75);
+  const b = $('bar').offsetHeight; W = innerWidth; H = innerHeight - b; $('stage').style.bottom = b + 'px'; const r = Math.min(devicePixelRatio, W < 700 ? 1.5 : 1.75);
   renderer.setPixelRatio(r); renderer.setSize(W, H, false); comp.setPixelRatio(r); comp.setSize(W, H);
-  cam.aspect = W / H; const b = $('bar').offsetHeight; cam.setViewOffset(W, H + b, 0, b * .5, W, H); cam.aspect = W / (H + b); cam.updateProjectionMatrix();
+  cam.aspect = W / H; cam.updateProjectionMatrix();
 }
 new ResizeObserver(size).observe($('bar')); addEventListener('resize', size); size();
 
@@ -312,8 +312,8 @@ function step(dt) {
   applyPose(yaw, bob);
   for (const n in OFF) parts[n].position.set(...OFF[n].map(v => v * sp));
   orb.rotation.y = T * .8; orb.position.y = ORB.y + (calm ? 0 : Math.sin(T * 1.9) * 1.4); orb.scale.setScalar(1 + (st.pow - 1) * .28);
-  U.uPow.value = st.pow; orbLight.intensity = 9000 * st.pow; eyeLight.intensity = 5000 * st.pow * (1 + .25 * Math.sin(T * 3));
-  const vis = on.shards && U.uBurst.value < .5; shardG.scale.setScalar(lerp(shardG.scale.x, vis ? 1 : .001, 1 - Math.exp(-7 * dt))); shardG.visible = shardG.scale.x > .01; shardG.rotation.z = .22;
+  U.uPow.value = st.pow; orbLight.intensity = 1500 * st.pow; eyeLight.intensity = 500 * st.pow * (1 + .25 * Math.sin(T * 3));
+  const vis = on.shards && !on.split && U.uBurst.value < .5; shardG.scale.setScalar(lerp(shardG.scale.x, vis ? 1 : .001, 1 - Math.exp(-7 * dt))); shardG.visible = shardG.scale.x > .01; shardG.rotation.z = .22;
   for (const s of shards) { s.a += dt * (calm ? 0 : .5 * s.s + (st.pow - 1) * .9); s.g.position.set(Math.cos(s.a) * s.r, 40 + s.y + Math.sin(s.a * 2) * 3, Math.sin(s.a) * s.r); s.g.rotation.set(s.a * 1.3, s.a, 0); s.g.scale.setScalar(s.s); }
   if (on.aura && U.uBurst.value < .3) for (acc += dt * CFG.auraPorSeg * st.pow * (1 - sp * .7); acc > 1; acc--) {
     const b = blade[Math.random() * blade.length | 0], edge = b[0] < -4 || b[1] > 140; if (!edge && Math.random() < .55) continue;
@@ -323,11 +323,11 @@ function step(dt) {
   if (on.arcs && !on.split && U.uBurst.value === 0 && (nextArc -= dt * st.pow) < 0) { bolt(); nextArc = rnd(...CFG.rayosCada); }
   fx.step(dt); trail.step(dt);
   clouds.forEach((m, i) => m.position.x = calm ? 0 : Math.sin(T * .05 * (i + 1) + i) * 70);
-  const L = moonMat.color; L.lerp(st.light ? C(st.act === 'hunt' ? '#c9a0ff' : '#fff0b0', st.act === 'hunt' ? 1 : 1.5) : C('#ffffff'), dt * 4);
-  bloom.strength = CFG.bloom + st.flash * .9; renderer.toneMappingExposure = 1.12 + st.flash * .5;
-  const asp = W / H, need = Math.max(CFG.alto, 150 / Math.min(asp, 1)) * lerp(1, 1.3, sp) * st.zoom * st.cam;
-  const dist = need / 2 / Math.tan(14 * Math.PI / 180) * (H + $('bar').offsetHeight) / Math.max(200, H - $('bar').offsetHeight);
-  cam.position.set(rnd(-1, 1) * st.shake, rnd(-1, 1) * st.shake, dist); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  const L = moonMat.color; L.lerp(st.light ? (st.act === 'hunt' ? new THREE.Color(2.1, .55, 1.05) : new THREE.Color(4.2, 1.45, .95)) : C('#ffffff'), dt * 4);
+  bloom.strength = CFG.bloom + st.flash * .5; renderer.toneMappingExposure = 1 + st.flash * .35;
+  const asp = W / H, need = Math.max(CFG.alto, 165 / Math.min(asp, 1)) * lerp(1, 1.36, sp) * st.zoom * st.cam;
+  const dist = need / 2 / Math.tan(14 * Math.PI / 180);
+  cam.position.set(rnd(-1, 1) * st.shake, rnd(-1, 1) * st.shake, dist); if (asp < .9) cam.position.y += need * .055; cam.lookAt(0, asp < .9 ? need * .055 : 0, 0); cam.updateMatrixWorld();
   moonG.scale.setScalar(Math.min(1, .45 + asp * .5)); labels(W, H);
 }
 let last = 0, manual = false;

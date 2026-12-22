@@ -117,8 +117,8 @@ def cuerno(s, t, extra, mat):
                 if (x-px)**2+(y-py)**2+(z*1.1)**2 <= r*r+.3:
                     put(x, y, z, mat, 'Guarda', (1 + (y > py) + (y > py+r*.5) if mat == 'hueso' else 1 + (y > py)) - (random.random() < .08))
 for s in (-1, 1):
-    for i in range(121): cuerno(s, i/120, 0, 'hueso' if i < 104 else 'oro')
-    for t in (.3, .44, .58, .72): cuerno(s, t, .7, 'oro')
+    for i in range(121): cuerno(s, i/120, 0, 'hueso' if i < 108 else 'oro')
+    for t in (.36, .56, .74): cuerno(s, t, .7, 'oro')
 for x in range(-10, 11):                                   # anillo del ojo
     for y in range(-10, 11):
         d = math.hypot(x, y); a = math.degrees(math.atan2(y, x)) % 45
