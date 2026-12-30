@@ -91,21 +91,24 @@ if (matchMedia('(hover:hover)').matches) {
 }
 
 /* ---------- audio ---------- */
-const A = new Audio; A.preload = 'auto'; let noAC = false, AC, an, eqN, wet, conv, fdat, loaded = null, playing = false, fadeT;
+/* dos reproductores: el normal pasa por los efectos y el otro suena directo, para servidores que no permiten procesar su audio */
+const a1 = new Audio, a2 = new Audio; let el = a1; a1.preload = a2.preload = 'auto'; const noCors = new Set;
+const A = new Proxy({}, { get: (_, k) => k === 'addEventListener' ? (e, f, o) => o?.once ? el.addEventListener(e, f, o) : [a1, a2].forEach(x => x.addEventListener(e, v => x === el && f(v), o)) : typeof el[k] === 'function' ? el[k].bind(el) : el[k], set: (_, k, v) => { el[k] = v; return true; } });
+const useEl = x => { if (x === el) return; el.pause(); const v = el.volume; el = x; el.volume = v; }; let AC, an, eqN, wet, conv, fdat, loaded = null, playing = false, fadeT;
 const EQF = [60, 170, 400, 1000, 2800, 8000, 14000], EQP = { Plano: [0, 0, 0, 0, 0, 0, 0], 'Más graves': [6, 5, 2, 0, 0, 0, 0], 'Voz clara': [-3, -1, 1, 4, 4, 1, 0], 'Más brillo': [0, 0, 0, 0, 2, 5, 6], Suave: [2, 1, 0, -1, -2, -4, -5], Potente: [5, 3, -1, -1, 1, 3, 4] };
 const fxOn = () => S.fx.eq.some(Boolean) || S.fx.rev > 0;
 function engage() {
-  if (AC || noAC || (IOS && !fxOn())) return; const X = window.AudioContext || window.webkitAudioContext; if (!X) return;
-  AC = new X; let n = AC.createMediaElementSource(A);
+  if (AC || el !== a1 || (IOS && !fxOn()) || /^https:/.test(a1.src) && !a1.crossOrigin && new URL(a1.src).origin !== location.origin) return; const X = window.AudioContext || window.webkitAudioContext; if (!X) return;
+  AC = new X; let n = AC.createMediaElementSource(a1);
   eqN = EQF.map((f, i) => { const b = AC.createBiquadFilter(); b.type = i ? i === 6 ? 'highshelf' : 'peaking' : 'lowshelf'; b.frequency.value = f; b.Q.value = .9; n.connect(b); return n = b; });
   conv = AC.createConvolver(); const len = AC.sampleRate * 2.6 | 0, ir = AC.createBuffer(2, len, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) d[i] = (lp += (Math.random() * 2 - 1 - lp) * .4) * Math.exp(-i / len * 6); } conv.buffer = ir;
   wet = AC.createGain(); an = AC.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = .72; fdat = new Uint8Array(1024); n.connect(an); n.connect(conv); conv.connect(wet); wet.connect(an); an.connect(AC.destination); applyFx();
 }
 function applyFx() { A.preservesPitch = A.webkitPreservesPitch = S.fx.keep; A.defaultPlaybackRate = A.playbackRate = S.fx.rate; if (!AC && playing && fxOn()) engage(); if (AC) { eqN.forEach((b, i) => b.gain.value = S.fx.eq[i]); wet.gain.value = S.fx.rev * 1.4; } }
 async function load(t, at = 0) {
-  loaded = t.id; let u = t.src; if (!u) { u = await blobUrl('a:' + t.id); if (loaded !== t.id) return false; }
+  loaded = t.id; let u = t.src; if (t.dz) { root.classList.add('buf'); u = t.src = await NET.fresh(t); if (loaded !== t.id) return false; } if (!u) { u = await blobUrl('a:' + t.id); if (loaded !== t.id) return false; }
   if (!u) { toast(t.kind ? 'Esta canción no tiene fragmento para escuchar' : 'No encuentro el archivo de esta canción'); return false; }
-  if (/^https:/.test(u) && !noAC) A.crossOrigin = 'anonymous'; else A.removeAttribute('crossorigin'); A.src = u; applyFx(); if (at) A.addEventListener('loadedmetadata', () => A.currentTime = at, { once: true }); env(t); return true;
+  const far = t.kind && /^https:/.test(u), h = far && new URL(u).host, raw = far && noCors.has(h); useEl(raw && AC ? a2 : a1); if (far && !raw) A.crossOrigin = 'anonymous'; else A.removeAttribute('crossorigin'); A.src = u; applyFx(); if (at) A.addEventListener('loadedmetadata', () => A.currentTime = at, { once: true }); env(t); return true;
 }
 async function play() {
   const t = cur(); if (!t) return; clearInterval(fadeT); A.volume = S.vol; if (loaded !== t.id && !await load(t)) return;
@@ -125,7 +128,7 @@ function go(d, auto, force) {
 A.addEventListener('ended', () => { if (sleepEnd) { sleepEnd = false; sleepLabel(); go(1); setTimeout(() => A.pause(), 50); return; } if (Q.rep === 2) { A.currentTime = 0; play(); } else go(1, true); });
 for (const e of ['play', 'pause']) A.addEventListener(e, () => { playing = !A.paused; root.classList.toggle('playing', playing); marks(); if (playing) { const t = cur(); if (t && Date.now() - (t.last || 0) > 3e4) { t.plays++; t.last = Date.now(); putT(t); } } if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; });
 for (const [e, on] of [['waiting', 1], ['loadstart', 1], ['playing', 0], ['canplay', 0], ['pause', 0], ['error', 0], ['suspend', 0]]) A.addEventListener(e, () => root.classList.toggle('buf', !!on && !A.paused));
-A.addEventListener('error', () => { const t = cur(); if (t && /^https:/.test(t.src || '') && A.crossOrigin && !AC) { noAC = true; A.removeAttribute('crossorigin'); A.src = t.src; A.play().catch(() => { }); return; } if (A.src && loaded) toast('No se ha podido reproducir «' + (cur()?.title || '') + '»'); });
+A.addEventListener('error', () => { const t = cur(); if (t?.kind && t.src && A.crossOrigin) { noCors.add(new URL(t.src).host); load(t).then(k => k && play()); return; } if (A.src && loaded) toast('No se ha podido reproducir «' + (cur()?.title || '') + '»'); });
 A.addEventListener('loadedmetadata', () => { const t = cur(); if (t && loaded === t.id && isFinite(A.duration) && Math.abs(A.duration - t.dur) > 1) { t.dur = A.duration; putT(t); } });
 if ('mediaSession' in navigator) for (const [k, f] of Object.entries({ play, pause: () => A.pause(), nexttrack: () => go(1), previoustrack: () => go(-1), seekto: e => A.currentTime = e.seekTime })) try { navigator.mediaSession.setActionHandler(k, f); } catch { }
 
@@ -146,8 +149,8 @@ function env(t) {
 }
 const SP = new Float32Array(48);
 function spectrum() {
-  if (an && playing) { an.getByteFrequencyData(fdat); for (let i = 0; i < 48; i++) { const a = 2 * 1.115 ** i | 0, b = Math.max(a + 1, 2 * 1.115 ** (i + 1) | 0); let m = 0; for (let j = a; j < b && j < 1024; j++) m = Math.max(m, fdat[j]); const v = clamp((m / 255 - .18) * (1.05 + i * .011), 0, 1); SP[i] += (v - SP[i]) * .45; } }
-  else { const e = playing && envs.get(loaded), r = e ? e.v[A.currentTime * 20 | 0] : null; for (let i = 0; i < 48; i++) { const f = i / 47, v = r ? (r[0] * Math.max(0, 1 - f * 2.4) + r[1] * Math.max(0, 1 - Math.abs(f - .45) * 2.4) + r[2] * Math.max(0, f * 1.8 - .8)) * (.6 + .4 * Math.sin(i * 2.1 + A.currentTime * (3 + i % 5))) : 0; SP[i] += (v - SP[i]) * .2; } }
+  if (an && playing && el === a1) { an.getByteFrequencyData(fdat); for (let i = 0; i < 48; i++) { const a = 2 * 1.115 ** i | 0, b = Math.max(a + 1, 2 * 1.115 ** (i + 1) | 0); let m = 0; for (let j = a; j < b && j < 1024; j++) m = Math.max(m, fdat[j]); const v = clamp((m / 255 - .18) * (1.05 + i * .011), 0, 1); SP[i] += (v - SP[i]) * .45; } }
+  else { const e = playing && envs.get(loaded), r = e ? e.v[A.currentTime * 20 | 0] : playing && cur()?.kind ? [.35 + .4 * Math.max(0, Math.sin(A.currentTime * 12.6)) ** 6, .4 + .15 * Math.sin(A.currentTime * 3.1), .3 + .2 * Math.sin(A.currentTime * 7.7)] : null; for (let i = 0; i < 48; i++) { const f = i / 47, v = r ? (r[0] * Math.max(0, 1 - f * 2.4) + r[1] * Math.max(0, 1 - Math.abs(f - .45) * 2.4) + r[2] * Math.max(0, f * 1.8 - .8)) * (.6 + .4 * Math.sin(i * 2.1 + A.currentTime * (3 + i % 5))) : 0; SP[i] += (v - SP[i]) * .2; } }
   const m = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += SP[i]; return s / (b - a); }, L = [m(0, 9), m(12, 28), m(30, 46)]; for (let i = 0; i < 3; i++) bd.level[i] += (L[i] - bd.level[i]) * .3;
 }
 
@@ -342,12 +345,12 @@ const skel = n => `<div class="rows">${'<div class="row orow sk"><span class="oc
 function online() {
   if (NET.off || !norm(qtext).trim()) return ''; if (ON.st === 'load') return sec('En internet', skel(5)); if (ON.st === 'err') return sec('En internet', '<p class="note">No he podido conectar. Revisa tu internet y vuelve a intentarlo.</p><p class="acts" style="margin-top:12px"><button class="btn" data-a="oretry">Reintentar</button></p>'); if (ON.st !== 'ok') return '';
   if (!ON.m.length && !ON.a.length) return sec('En internet', `<p class="note">Tampoco he encontrado nada con «${esc(ON.q)}».</p>`);
-  return (ON.a.length ? sec('Enteras y gratis', `<div class="rows">${ON.a.map(t => orow(t, 'a', '')).join('')}</div><p class="note">Música que sus artistas comparten en Audius.</p>`) : '') + (ON.m.length ? sec('Cualquier canción', `<div class="rows">${ON.m.map(t => orow(t, 'm', '')).join('')}</div><p class="note">Suena un fragmento de 30 segundos. Desde el menú puedes abrirla entera en Spotify, YouTube Music o Apple Music.</p>`) : '');
+  return (ON.m.length ? sec('Cualquier canción', `<div class="rows">${ON.m.map(t => orow(t, 'm', '')).join('')}</div><p class="note">Suena un fragmento de 30 segundos. Desde el menú puedes abrirla entera en Spotify, YouTube Music o Apple Music.</p>`) : '') + (ON.a.length ? sec('Enteras y gratis', `<div class="rows">${ON.a.map(t => orow(t, 'a', '')).join('')}</div><p class="note">Música que sus artistas comparten en Audius.</p>`) : '');
 }
 const onlDraw = () => { const o = $('#onl'); if (o) { o.innerHTML = online(); marks(); $$('.row:not(.sk)', o).slice(0, 14).forEach((r, i) => anim(r, [{ opacity: 0, transform: 'translateY(16px)' }, {}], 460, i * 30)); } };
 function searchNet(now) {
   if (NET.off) return; clearTimeout(ON.tm); const q = qtext.trim(); if (q.length < 2) { ON.st = ''; ON.q = ''; return onlDraw(); } if (q === ON.q && ON.st === 'ok') return; if (ON.st !== 'load') { ON.st = 'load'; onlDraw(); } ON.q = q;
-  ON.tm = setTimeout(async () => { const [m, a] = await Promise.allSettled([NET.itunes(q, 20), NET.audius(q, 8)]); if (ON.q !== q) return; ON.m = (m.value || []).map(web); ON.a = (a.value || []).map(web); ON.st = m.status === 'rejected' && a.status === 'rejected' ? 'err' : 'ok'; onlDraw(); }, now ? 0 : 550);
+  ON.tm = setTimeout(async () => { const [m, a] = await Promise.allSettled([NET.songs(q, 20), NET.audius(q, 8)]); if (ON.q !== q) return; ON.m = (m.value || []).map(web); ON.a = (a.value || []).map(web); ON.st = m.status === 'rejected' && a.status === 'rejected' ? 'err' : 'ok'; onlDraw(); }, now ? 0 : 550);
 }
 
 /* ---------- detector de canciones ---------- */
@@ -382,13 +385,13 @@ function foundUI() {
 }
 function versUI() {
   const v = SC.v; if (!v) return sec('Buscando la original y las de TikTok', skel(3)); if (v === 'err') return sec('Versiones', '<p class="note">No he podido buscar las versiones. Revisa tu internet.</p>');
-  const q = encodeURIComponent(NET.bare(SC.t.title) + ' ' + SC.t.artist + ' sped up'); return (v.orig ? sec('La original', `<div class="rows">${orow(v.orig, 'v', 'Original')}</div>`) : '') + sec('Versiones de TikTok', (v.tk.length ? `<div class="rows">${v.tk.map(t => orow(t, 'v', vtag(t.title))).join('')}</div>` : '<p class="note" style="margin:0 0 12px">No hay ninguna versión acelerada o lenta publicada con ese nombre.</p>') + `<a class="btn wide" style="margin-top:10px" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">${ic('ext')}Buscarla en TikTok</a>`);
+  const q = encodeURIComponent(NET.bare(SC.t.title) + ' ' + SC.t.artist + ' sped up'); return (v.orig ? sec('La original', `<div class="rows">${orow(v.orig, 'v', 'Original')}</div>`) : '') + sec('Versiones de TikTok', (v.tk.length ? `<div class="rows">${v.tk.map(t => orow(t, 'v', vtag(t.title))).join('')}</div>${v.tk.some(t => t.other) ? '<p class="note">Muchas las suben otras cuentas. Escucha el fragmento para comprobar que es la tuya.</p>' : ''}` : '<p class="note" style="margin:0 0 12px">No hay ninguna versión acelerada o lenta publicada con ese nombre.</p>') + `<a class="btn wide" style="margin-top:10px" href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener">${ic('ext')}Buscarla en TikTok</a>`);
 }
 async function found(r, old) {
   const t = SC.t = web({ id: 's-' + hash(NET.nm(r.title + '|' + r.artist)).toString(36), url: r.url, title: r.title, artist: r.artist, album: r.album, art: r.art, th: r.art, dur: 30, kind: 'm', apple: r.apple, spotify: r.spotify, year: r.year }); SC.r = r; SC.v = null;
   if (!old) { S.scans = [{ ...r, ts: Date.now() }, ...S.scans.filter(s => s.title !== r.title || s.artist !== r.artist)].slice(0, 40); save(); buzz(30); bd.kick(1); }
   const o = $('#orb')?.getBoundingClientRect(); scanUI('found'); if (c3.ok) { const h = $('#rcv').getBoundingClientRect(), z = o || h; c3.key = null; const u = await artUrl(t); c3.from({ left: z.left + z.width * .35, top: z.top + z.height * .35, width: z.width * .3, height: z.height * .3 }, { x: h.left + h.width / 2, y: h.top + h.height / 2, h: h.width / 2 }); c3.set(u, u, 0, gen(gk(t))); }
-  try { const v = await NET.versions(r.title, r.artist); if (SC.r !== r) return; SC.v = { orig: v.orig && web(v.orig), tk: v.tk.map(web) }; if (v.orig) { if (!t.src) { t.src = v.orig.url; t.apple ||= v.orig.apple; } if (!t.art && v.orig.art) { t.art = r.art = v.orig.art; t.th = v.orig.th; if (S.scans[0]?.title === r.title) S.scans[0].art = r.art; save(); if (c3.ok && SC.st === 'found') c3.set(t.art, t.art, 0, gen(gk(t))); } } } catch { if (SC.r !== r) return; SC.v = 'err'; }
+  try { const v = await NET.versions(r.title, r.artist); if (SC.r !== r) return; SC.v = { orig: v.orig && (v.orig = web(v.orig)), tk: v.tk.map(web) }; if (v.orig) { if (!t.src) { t.src = v.orig.src; t.dz = v.orig.dz; t.apple ||= v.orig.apple; } if (!t.art && v.orig.art) { t.art = r.art = v.orig.art; t.th = v.orig.th; if (S.scans[0]?.title === r.title) S.scans[0].art = r.art; save(); if (c3.ok && SC.st === 'found') c3.set(t.art, t.art, 0, gen(gk(t))); } } } catch { if (SC.r !== r) return; SC.v = 'err'; }
   const b = $('#fvs'); if (b && SC.st === 'found') { b.innerHTML = versUI(); marks(); $$('.row,.btn', b).forEach((e, i) => anim(e, [{ opacity: 0, transform: 'translateY(18px)' }, {}], 520, i * 50)); }
 }
 const wait = ms => new Promise(r => setTimeout(r, ms)), scanErr = e => e.key ? (toast(e.message), scanUI('setup')) : scanUI(e.soft ? 'none' : 'err', e.soft ? '' : e.message);

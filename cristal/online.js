@@ -1,15 +1,25 @@
 /* Todo lo que sale a internet: reconocer canciones (AudD), buscar originales y versiones (catálogo de Apple)
    y música completa gratuita (Audius). Los resultados se tratan siempre como texto. */
 const NET = {
-  off: !!window.claude, cache: new Map,
+  off: !!window.claude, cache: new Map, line: Promise.resolve(),
   get key() { try { return localStorage.getItem('cristal.audd') || ''; } catch { return ''; } }, set key(v) { try { v ? localStorage.setItem('cristal.audd', v) : localStorage.removeItem('cristal.audd'); } catch { } },
   https: u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '',
   jsonp: (u, cb = 'callback') => new Promise((r, j) => { const n = 'cb' + Math.random().toString(36).slice(2), s = document.createElement('script'), end = f => v => { clearTimeout(t); delete window[n]; s.remove(); f(v); }, t = setTimeout(() => end(j)(Error('tiempo')), 9000); window[n] = end(r); s.onerror = () => end(j)(Error('red')); s.src = `${u}&${cb}=${n}`; document.head.append(s); }),
   async itunes(term, limit = 12) {
     const u = `https://itunes.apple.com/search?media=music&entity=song&country=ES&limit=${limit}&term=${encodeURIComponent(term)}`; if (this.cache.has(u)) return this.cache.get(u);
-    let d; try { const r = await fetch(u); if (!r.ok) throw Error(r.status); d = await r.json(); } catch { d = await this.jsonp(u); }
+    /* Apple corta si llegan varias a la vez: van en fila */
+    const run = this.line.then(async () => { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.json(); }); this.line = run.catch(() => { }).then(() => new Promise(r => setTimeout(r, 450))); const d = await run;
     const o = (d.results || []).filter(x => this.https(x.previewUrl)).map(x => ({ id: 'i-' + (+x.trackId || 0), url: x.previewUrl, title: String(x.trackName || ''), artist: String(x.artistName || ''), album: String(x.collectionName || ''), dur: 30, full: (x.trackTimeMillis || 0) / 1000, year: String(x.releaseDate || '').slice(0, 4), art: this.https((x.artworkUrl100 || '').replace('100x100bb', '1000x1000bb')), th: this.https((x.artworkUrl100 || '').replace('100x100bb', '200x200bb')), apple: this.https(x.trackViewUrl), kind: 'm' })); this.cache.set(u, o); return o;
   },
+  dzt(x) { return { id: 'z-' + (+x.id || 0), dz: +x.id || 0, url: this.https(x.preview), title: String(x.title || ''), artist: String(x.artist?.name || ''), album: String(x.album?.title || ''), dur: 30, full: +x.duration || 0, rank: +x.rank || 0, year: '', art: this.https(x.album?.cover_xl), th: this.https(x.album?.cover_medium), kind: 'm' }; },
+  async deezer(term, limit = 12) {
+    const k = 'dz' + limit + term, c = this.cache.get(k); if (c && Date.now() - c.at < 6e5) return c.o; const d = await this.jsonp(`https://api.deezer.com/search?output=jsonp&limit=${limit}&q=${encodeURIComponent(term)}`); if (d.error) throw Error('deezer');
+    const o = (d.data || []).filter(x => this.https(x.preview)).map(x => this.dzt(x)); this.cache.set(k, { o, at: Date.now() }); return o;
+  },
+  /* catálogo principal, con reserva si falla */
+  songs(term, limit) { return this.deezer(term, limit).catch(() => this.itunes(term, limit)); },
+  /* los fragmentos de Deezer caducan a los pocos minutos: se piden otra vez al ir a sonar */
+  async fresh(t) { if (!t.dz) return t.src; const e = +/exp=(\d+)/.exec(t.src)?.[1] || 0; if (e && e * 1000 > Date.now() + 6e4) return t.src; try { return this.https((await this.jsonp(`https://api.deezer.com/track/${+t.dz}?output=jsonp`)).preview) || t.src; } catch { return t.src; } },
   async audius(q, limit = 10) {
     const b = 'https://api.audius.co/v1/tracks/', u = `${b}search?query=${encodeURIComponent(q)}&app_name=Cristal`; if (this.cache.has(u)) return this.cache.get(u); const r = await fetch(u); if (!r.ok) throw Error(r.status); const d = await r.json();
     const o = (d.data || []).filter(x => x && /^\w+$/.test(x.id) && x.is_streamable !== false && !x.is_stream_gated).slice(0, limit).map(x => ({ id: 'a-' + x.id, url: `${b}${x.id}/stream?app_name=Cristal`, title: String(x.title || ''), artist: String(x.user?.name || ''), album: '', dur: +x.duration || 0, art: this.https(x.artwork?.['1000x1000'] || x.artwork?.['480x480']), th: this.https(x.artwork?.['150x150']), kind: 'a' })); this.cache.set(u, o); return o;
@@ -18,10 +28,10 @@ const NET = {
   bare: s => String(s).replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+-\s+.*$/, '').trim() || String(s), nm: s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim(),
   /* original y versiones aceleradas, lentas o remezcladas que suenan en TikTok */
   async versions(title, artist) {
-    const t = this.bare(title), T = this.nm(t), a = this.bare(artist).split(/,|&| feat| ft/i)[0].trim(), A = this.nm(a), ok = x => { const n = this.nm(x.title); return n.includes(T) || T.includes(n); }, same = x => { const n = this.nm(x.artist); return n.includes(A) || A.includes(n); };
-    const rs = await Promise.allSettled([this.itunes(`${a} ${t}`, 25), this.itunes(`${t} sped up`, 25), this.itunes(`${t} slowed`, 15), this.itunes(`${t} tiktok`, 15)]); if (rs.every(r => r.status === 'rejected')) throw rs[0].reason;
-    const all = [...new Map(rs.flatMap(r => r.value || []).filter(x => ok(x) && !this.FAKE.test(x.title + x.artist + x.album)).map(x => [x.id, x])).values()], orig = all.filter(x => same(x) && !this.VAR.test(x.title)).sort((x, y) => (x.year || '9') < (y.year || '9') ? -1 : 1)[0] || null;
-    const rank = x => (same(x) ? 0 : 4) + (/sped|speed|nightcore/i.test(x.title) ? 0 : /tik/i.test(x.title) ? 1 : /slow/i.test(x.title) ? 2 : 3), seen = new Set, tk = all.filter(x => this.VAR.test(x.title)).sort((x, y) => rank(x) - rank(y)).filter(x => { const k = this.nm(x.title + x.artist); return !seen.has(k) && seen.add(k); }).slice(0, 6); return { orig, tk };
+    const t = this.bare(title), T = this.nm(t), a = this.bare(artist).split(/,|&| feat| ft/i)[0].trim(), A = this.nm(a), core = s => this.nm(String(s).replace(/[\(\[][^\)\]]*[\)\]]?/g, ' ').replace(/\s+-\s+.*$/, '')).replace(/\b(ultra|super|mega|sped|speed|up|slowed|reverb|nightcore|tik ?tok|version|ver|remix|edit|song|full|viral)\b/g, ' ').replace(/\s+/g, ' ').trim(), ok = x => { const n = core(x.title); return n === T || n === T + ' ' + A || n === A + ' ' + T; }, same = x => { const n = this.nm(x.artist); return n.includes(A) || A.includes(n); };
+    const rs = await Promise.allSettled([this.songs(`${a} ${t}`, 25), this.songs(`${t} ${a} sped up`, 25), this.songs(`${t} sped up`, 25), this.songs(`${t} slowed`, 25), this.songs(`${t} tiktok`, 15)]); if (rs.every(r => r.status === 'rejected')) throw rs[0].reason;
+    const all = [...new Map(rs.flatMap(r => r.value || []).filter(x => ok(x) && !this.FAKE.test(x.title + ' ' + x.artist + ' ' + x.album)).map(x => [x.id, x])).values()], ex = x => this.nm(x.title) === T ? 0 : 1, orig = all.filter(x => same(x) && !this.VAR.test(x.title)).sort((x, y) => ex(x) - ex(y) || (y.rank || 0) - (x.rank || 0) || ((x.year || '9') < (y.year || '9') ? -1 : 1))[0] || null;
+    const kind = x => /sped|speed|nightcore/i.test(x.title) ? 0 : /tik/i.test(x.title) ? 1 : /slow|reverb/i.test(x.title) ? 2 : 9, rank = x => kind(x) + (same(x) ? 0 : 3), seen = new Set, tk = all.filter(x => this.VAR.test(x.title) && (kind(x) < 9 || same(x))).sort((x, y) => rank(x) - rank(y) || (y.rank || 0) - (x.rank || 0)).filter(x => { const k = this.nm(x.title + x.artist); x.other = !same(x); return !seen.has(k) && seen.add(k); }).slice(0, 7); return { orig, tk };
   },
   async recognize(blob) {
     const f = new FormData; f.append('api_token', this.key); f.append('return', 'apple_music,spotify'); f.append('market', 'es'); f.append('file', blob, 'muestra.wav'); let r; try { r = await fetch('https://api.audd.io/', { method: 'POST', body: f }); } catch { throw Error('Sin conexión con el detector. Revisa tu internet.'); }
