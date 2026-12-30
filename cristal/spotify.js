@@ -16,7 +16,7 @@ const SPO = {
   },
   save(d, old) { this.put('sptok', { a: d.access_token, r: d.refresh_token || old, exp: Date.now() + (d.expires_in || 3600) * 1000 }); },
   async code(c) { const p = this.box('spv'); if (!p) throw Error('Empieza otra vez desde «Conectar».'); const d = await this.ask({ grant_type: 'authorization_code', code: c, redirect_uri: this.redir, client_id: p.id, code_verifier: p.v }); this.put('spid', p.id); this.save(d); this.put('spv', null); },
-  out() { for (const k of ['sptok', 'spv', 'spd']) this.put(k, null); SPT.bye(); },
+  out() { for (const k of ['sptok', 'spv', 'spd', 'spf']) this.put(k, null); SPT.bye(); },
   token() {
     const t = this.tok; if (!t) return Promise.reject(Error('Spotify no está conectado.')); if (t.exp > Date.now() + 6e4) return Promise.resolve(t.a);
     return this.ref ||= this.ask({ grant_type: 'refresh_token', refresh_token: t.r, client_id: this.id }).then(d => { this.save(d, t.r); return d.access_token; }).catch(e => { if (e.bad) { this.put('sptok', null); e.message = 'Hay que volver a conectar Spotify.'; } throw e; }).finally(() => this.ref = null);

@@ -37,7 +37,7 @@ const NET = {
     const m = (await this.songs(q, 5).catch(() => { throw Error('No he podido conectar. Revisa tu internet.'); }))[0]; if (!m) throw Error('No encuentro esa canción. Prueba a escribir el título y el artista.'); return pick(m);
   },
   async audius(q, limit = 10) {
-    const b = 'https://api.audius.co/v1/tracks/', u = `${b}search?query=${encodeURIComponent(q)}&app_name=Cristal`; if (this.cache.has(u)) return this.cache.get(u); const r = await fetch(u); if (!r.ok) throw Error(r.status); const d = await r.json();
+    const b = 'https://api.audius.co/v1/tracks/', u = `${b}search?query=${encodeURIComponent(q)}&app_name=Cristal`; if (this.cache.has(u)) return this.cache.get(u); const c = new AbortController, k = setTimeout(() => c.abort(), 6000); let d; try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw Error(r.status); d = await r.json(); } finally { clearTimeout(k); }
     const o = (d.data || []).filter(x => x && /^\w+$/.test(x.id) && x.is_streamable !== false && !x.is_stream_gated).slice(0, limit).map(x => ({ id: 'a-' + x.id, url: `${b}${x.id}/stream?app_name=Cristal`, title: String(x.title || ''), artist: String(x.user?.name || ''), album: '', dur: +x.duration || 0, art: this.https(x.artwork?.['1000x1000'] || x.artwork?.['480x480']), th: this.https(x.artwork?.['150x150']), kind: 'a' })); this.cache.set(u, o); return o;
   },
   VAR: /\b(sped[\s-]?up|speed(ed)?[\s-]?up|nightcore|slowed|reverb|tik[\s-]?tok|ultra slowed|super slowed|phonk|remix|edit|mashup)\b/i, FAKE: /karaoke|tribute|cover|instrumental|made famous|originally performed|workout|ringtone/i,

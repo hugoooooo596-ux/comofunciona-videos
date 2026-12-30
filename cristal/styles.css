@@ -225,3 +225,4 @@ html:not(.gl3) #orb span{display:block;width:60%;height:60%;margin:auto;border-r
 .ord{display:flex;align-items:center;gap:8px}.ord .tg{flex:1}.ord .ib:disabled{opacity:.25}.hlp{border-bottom:1px solid var(--line)}.hlp summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;font-weight:600;cursor:pointer;list-style:none}.hlp summary::-webkit-details-marker{display:none}.hlp summary .i{transition:transform .3s var(--spring);color:var(--mut)}.hlp[open] summary .i{transform:rotate(90deg)}.hlp p{margin:0 0 16px;color:rgba(255,255,255,.84);line-height:1.5}
 @media(max-width:640px){#stabs{flex-wrap:wrap}#stabs .chip{min-height:38px}}[data-labels=off] #tabs span{display:none}
 @media(max-width:640px){#studio.tall{height:min(84dvh,760px)}}
+.stp{margin:0;padding-left:20px;display:grid;gap:10px;line-height:1.45}.stp b{color:var(--tx,#fff)}
