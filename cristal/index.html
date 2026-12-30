@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cristal</title>
-<meta name="claude:search" content="Reproductor de música personal con interfaz negra de cristal, detalles rojos y una galaxia animada de fondo. Se añaden canciones propias, se crean playlists y carpetas, y se personaliza todo: fondo, colores, vidrio, tipografía, visualizador y ecualizador. Parecido a Spotify, sin anuncios. Trae seis canciones de prueba.">
+<meta name="claude:search" content="Reproductor de música personal con interfaz negra de cristal, detalles rojos y una galaxia animada de fondo. Se añaden canciones propias, se crean playlists y carpetas, y se personaliza todo: fondo, colores, vidrio, tipografía, visualizador y ecualizador. Parecido a Spotify, sin anuncios. Detecta la canción que suena con el micrófono o desde un vídeo, encuentra la original y sus versiones de TikTok, y busca música en internet. Trae seis canciones de prueba.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><span><s></s><s></s><s></s><s></s><s></s></span></div>
 <div id="bg" aria-hidden="true"><canvas id="gl"></canvas><div id="media"></div><div id="dim"></div></div>
 
 <div id="app">
@@ -55,6 +56,7 @@
   <nav id="tabs" class="glass" aria-label="Secciones"></nav>
 </div>
 
+<canvas id="c3" aria-hidden="true"></canvas>
 <section id="now" aria-label="Ahora suena" inert>
   <header>
     <button class="ib" data-a="nowclose" aria-label="Cerrar" data-i="down"></button>
@@ -64,7 +66,7 @@
   <div class="nbody">
     <div class="nmain">
       <div id="stage"><canvas id="viz"></canvas><div id="disc"><span id="ncv"></span></div></div>
-      <div class="ninfo"><div><h2 id="nt"></h2><p id="ns"></p></div><button class="ib heart" data-a="favnow" aria-label="Me gusta" data-i="heart"></button></div>
+      <div class="ninfo"><div><h2 id="nt"></h2><p id="ns"></p><button id="nfull" class="chip" data-a="openin" hidden><i data-i="ext"></i>Fragmento de 30 s. Oírla entera</button></div><button class="ib heart" data-a="favnow" aria-label="Me gusta" data-i="heart"></button></div>
       <div class="wave"><canvas id="wave"></canvas><input type="range" id="wseek" min="0" max="1000" value="0" aria-label="Posición en la canción"></div>
       <div class="wt"><time class="tc">0:00</time><time class="td">0:00</time></div>
       <div class="btns big">
@@ -80,6 +82,8 @@
   </div>
 </section>
 
+<section id="scan" aria-label="Detectar canción" inert><header><button class="ib" data-a="scanclose" aria-label="Cerrar" data-i="down"></button><b>Detector</b><button class="ib" data-a="scanhelp" aria-label="Opciones del detector" data-i="more"></button></header><div id="scb" aria-live="polite"></div></section>
+
 <section id="studio" class="glass" aria-label="Personalizar" inert>
   <header><h2>Personalizar</h2><claude-share></claude-share><button class="ib" data-a="undo" aria-label="Deshacer cambio" data-i="undo"></button><button class="ib" data-a="dice" aria-label="Combinación al azar" data-i="dice"></button><button class="ib" data-a="studio" aria-label="Cerrar" data-i="close"></button></header>
   <div id="stabs" class="chips scroll"></div>
@@ -93,9 +97,12 @@
 <input type="file" id="file" multiple accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.opus,.aac" hidden>
 <input type="file" id="fbg" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
 <input type="file" id="fcv" accept="image/*" hidden>
+<input type="file" id="fsc" accept="audio/*,video/*" hidden>
 <script src="scenes.js"></script>
 <script src="data.js"></script>
 <script src="tags.js"></script>
+<script src="cover.js"></script>
+<script src="online.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

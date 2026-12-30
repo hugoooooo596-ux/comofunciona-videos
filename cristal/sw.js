@@ -1,5 +1,5 @@
 /* Guarda la app para que abra sin conexión. Sube el número al publicar cambios. */
-const C = 'cristal-2', F = ['./', 'styles.css', 'scenes.js', 'data.js', 'tags.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png', ...['luz-baja', 'kilometro-cero', 'marea', 'ultima-planta', 'vidriera', 'primera-nieve'].map(n => `demo/${n}.mp3`)];
+const C = 'cristal-3', F = ['./', 'styles.css', 'scenes.js', 'data.js', 'tags.js', 'cover.js', 'online.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png', ...['luz-baja', 'kilometro-cero', 'marea', 'ultima-planta', 'vidriera', 'primera-nieve'].flatMap(n => [`demo/${n}.mp3`, `demo/${n}.jpg`])];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('cristal-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
