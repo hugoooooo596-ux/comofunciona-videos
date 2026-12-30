@@ -209,3 +209,12 @@ html:not(.gl3) #orb span{display:block;width:60%;height:60%;margin:auto;border-r
 [data-motion=off] .sk *,[data-motion=off] .playing .playb::after,[data-motion=off] #splash s{animation:none!important}
 @media(max-width:640px){#tabs{overflow:visible}#view{padding-bottom:44px}#now .ninfo h2{font-size:1.6rem}.gl3[data-cover=live] #disc{width:min(82cqw,84cqh)}#scan .fnd .acts{flex-wrap:nowrap}#scan .fnd .acts .btn{padding:0 14px;font-size:.9375rem}}
 #now,#scan,#tabs,#bar,#side{-webkit-user-select:none;user-select:none}.ly{-webkit-user-select:text;user-select:text}
+
+/* canción entera: el vídeo manda y la portada difuminada late detrás */
+#yt{position:fixed;left:0;top:0;z-index:22;opacity:0;visibility:hidden;pointer-events:none;transition:transform .55s var(--spring),width .4s,height .4s,opacity .3s,visibility 0s .3s}
+#yt.on{opacity:1;visibility:visible;pointer-events:auto;transition:transform .55s var(--spring),width .4s,height .4s,opacity .3s}
+#yt .ytw{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.6)}#yt iframe{width:100%;height:100%;border:0;display:block}
+#ytg{position:absolute;inset:-6%;border-radius:40px;background:var(--acc) center/cover;filter:blur(38px) saturate(1.7);opacity:calc(.5 + var(--b,0)*.45);transform:scale(calc(1.03 + var(--b,0)*.1))}#yt.mini #ytg{inset:0;filter:blur(20px) saturate(1.6)}
+.ytv.nowon #ncv,.ytv.nowon #viz{opacity:0!important}
+@media(max-width:640px){.ytv #npanel{top:212px;height:calc(100% - 212px - 222px)}.ytv .nbody:has(#npanel:not([hidden])) .ninfo{visibility:hidden}}
+#dlg .lk{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--acct);text-underline-offset:3px}

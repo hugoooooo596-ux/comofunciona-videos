@@ -1,4 +1,4 @@
-/* Todo lo que sale a internet: reconocer canciones (AudD), buscar originales y versiones (catálogo de Apple)
+/* Todo lo que sale a internet: reconocer canciones (AudD), buscar originales y versiones (catálogos de Deezer y Apple)
    y música completa gratuita (Audius). Los resultados se tratan siempre como texto. */
 const NET = {
   off: !!window.claude, cache: new Map, line: Promise.resolve(),
