@@ -6,6 +6,55 @@
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
+    },
+    "hyperframes": {
+      "commit": "5f22c7d692a1ab2b87de4f9c2e947c8c8fa002ec",
+      "computedHash": "62fafc4b39e1a25c9b608f2309636e18bf195d7f636188656cd58df76b0d6284",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-cli": {
+      "commit": "5f22c7d692a1ab2b87de4f9c2e947c8c8fa002ec",
+      "computedHash": "adeed853cede07fbc7e42ff81d6d4b6360ba561a25e758c67318763e4f5c177e",
+      "skillPath": "skills/hyperframes-cli/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-registry": {
+      "commit": "5f22c7d692a1ab2b87de4f9c2e947c8c8fa002ec",
+      "computedHash": "e42dc988157fc59f9ec9f0b0cc4b8e6b597519970b0c845ffa035920cbeda06a",
+      "skillPath": "skills/hyperframes-registry/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "media-use": {
+      "commit": "5f22c7d692a1ab2b87de4f9c2e947c8c8fa002ec",
+      "computedHash": "fc01d10c1a5d31d9f238f2f9a939cf35e9be440954b024cdba34de395af10d3d",
+      "skillPath": "skills/media-use/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "sound-effects": {
+      "commit": "0b96c4747da23706eb3dcd1a305f3424417d3c10",
+      "computedHash": "5c0a1d653194633986f9887c599f3f98c595bce0fcb0e16dc5d90935ec65a6df",
+      "skillPath": "sound-effects/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "style-sampling": {
+      "commit": "5f22c7d692a1ab2b87de4f9c2e947c8c8fa002ec",
+      "computedHash": "aceca3ba956565cb4de087d317c9f539eb9d79dacefc7a3f23e9e3c2c186d806",
+      "skillPath": "skills/style-sampling/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "text-to-speech": {
+      "commit": "0b96c4747da23706eb3dcd1a305f3424417d3c10",
+      "computedHash": "fec523d1f12af3c06c94783129f2d556fafc9309ee3f13578170f7ef33c5f97e",
+      "skillPath": "text-to-speech/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
     }
   },
   "version": 2
