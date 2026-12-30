@@ -1,6 +1,6 @@
 /* Guarda la app para que abra al momento y sin conexión. Sube el número al publicar cambios.
    self.RAW: dirección de los archivos si la página está en otro sitio; aquí se sirven como propios, con su tipo correcto. */
-const V = 12, C = 'cristal-' + V + (self.RAW ? '-' + self.RAW.replace(/\W/g, '').slice(-19, -7) : ''), at = f => new URL(f, location.href).href;
+const V = 13, C = 'cristal-' + V + (self.RAW ? '-' + self.RAW.replace(/\W/g, '').slice(-19, -7) : ''), at = f => new URL(f, location.href).href;
 const APP = ['index.html', 'styles.css', 'scenes.js', 'data.js', 'tags.js', 'cover.js', 'online.js', 'full.js', 'spotify.js', 'app.js', 'icon.svg', 'icon-512.png']; 
 const MIME = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' }, wait = ms => new Promise(r => setTimeout(r, ms));
 async function get(f) {
