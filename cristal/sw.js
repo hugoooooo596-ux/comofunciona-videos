@@ -1,6 +1,6 @@
 /* Guarda la app para que abra sin conexión. Sube el número al publicar cambios. */
 /* self.CDN: si la página carga los archivos desde otro servidor, su dirección. */
-const C = 'cristal-4' + (self.CDN ? self.CDN.replace(/\W/g, '').slice(-24) : ''), B = self.CDN || './', O = new URL(B, location.href).origin, F = ['index.html', ...['styles.css', 'scenes.js', 'data.js', 'tags.js', 'cover.js', 'online.js', 'app.js', 'icon.svg', 'icon-512.png', ...['luz-baja', 'kilometro-cero', 'marea', 'ultima-planta', 'vidriera', 'primera-nieve'].flatMap(n => [`demo/${n}.mp3`, `demo/${n}.jpg`])].map(f => B + f)];
+const C = 'cristal-5' + (self.CDN ? self.CDN.replace(/\W/g, '').slice(-24) : ''), B = self.CDN || './', O = new URL(B, location.href).origin, F = ['index.html', ...['styles.css', 'scenes.js', 'data.js', 'tags.js', 'cover.js', 'online.js', 'app.js', 'icon.svg', 'icon-512.png', ...['luz-baja', 'kilometro-cero', 'marea', 'ultima-planta', 'vidriera', 'primera-nieve'].flatMap(n => [`demo/${n}.mp3`, `demo/${n}.jpg`])].map(f => B + f)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('cristal-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

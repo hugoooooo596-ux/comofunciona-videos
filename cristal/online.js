@@ -20,6 +20,22 @@ const NET = {
   songs(term, limit) { return this.deezer(term, limit).catch(() => this.itunes(term, limit)); },
   /* los fragmentos de Deezer caducan a los pocos minutos: se piden otra vez al ir a sonar */
   async fresh(t) { if (!t.dz) return t.src; const e = +/exp=(\d+)/.exec(t.src)?.[1] || 0; if (e && e * 1000 > Date.now() + 6e4) return t.src; try { return this.https((await this.jsonp(`https://api.deezer.com/track/${+t.dz}?output=jsonp`)).preview) || t.src; } catch { return t.src; } },
+  /* canción a partir de un texto pegado: «Título | Artista», un enlace de Shazam o de Apple Music, o el nombre a secas */
+  async read(s) {
+    s = String(s || '').trim().slice(0, 600); if (!s) throw Error('No hay nada copiado. Detecta primero una canción con el iPhone.');
+    const pick = x => ({ title: x.title, artist: x.artist, album: x.album, year: x.year, art: x.art, url: '', apple: x.apple || '' });
+    const u = /https?:\/\/[^\s]+/i.exec(s)?.[0]; let q = s;
+    if (u) {
+      let L; try { L = new URL(u); } catch { } const h = L?.hostname || ''; if (!/(^|\.)(shazam|music\.apple|itunes\.apple)\.com$/.test(h)) throw Error('Ese enlace no dice qué canción es. Copia el de Shazam o el de Apple Music, o escribe el nombre.');
+      const P = L.pathname.split('/').filter(Boolean), id = L.searchParams.get('i') || P.filter(x => /^\d{5,}$/.test(x)).pop();
+      if (id) try { const r = await fetch(`https://itunes.apple.com/lookup?id=${id}&country=ES`); const x = r.ok && (await r.json()).results?.find(x => x.trackName); if (x) return { title: x.trackName, artist: x.artistName, album: x.collectionName || '', year: (x.releaseDate || '').slice(0, 4), art: this.https((x.artworkUrl100 || '').replace('100x100', '600x600')), url: '', apple: this.https(x.trackViewUrl) }; } catch { }
+      let g = P.filter(x => !/^\d+$/.test(x) && x.length > 2 && !/^(song|track|album)$/.test(x)).pop() || ''; try { g = decodeURIComponent(g); } catch { } q = g.replace(/-/g, ' ');
+    } else {
+      const c = s.split(/\s*[|\n]\s*/).filter(Boolean), d = c.length > 1 ? c : s.split(/\s+[—–-]\s+/); if (d.length === 2 && d[0].length < 200 && d[1].length < 200) { const [title, artist] = d; const m = (await this.songs(`${artist} ${title}`, 5).catch(() => [])).find(x => this.nm(x.title) === this.nm(title)); return { ...(m ? pick(m) : { album: '', year: '', art: '', url: '', apple: '' }), title, artist }; }
+      if (s.length > 160) throw Error('Lo que tienes copiado no parece una canción.');
+    }
+    const m = (await this.songs(q, 5).catch(() => { throw Error('No he podido conectar. Revisa tu internet.'); }))[0]; if (!m) throw Error('No encuentro esa canción. Prueba a escribir el título y el artista.'); return pick(m);
+  },
   async audius(q, limit = 10) {
     const b = 'https://api.audius.co/v1/tracks/', u = `${b}search?query=${encodeURIComponent(q)}&app_name=Cristal`; if (this.cache.has(u)) return this.cache.get(u); const r = await fetch(u); if (!r.ok) throw Error(r.status); const d = await r.json();
     const o = (d.data || []).filter(x => x && /^\w+$/.test(x.id) && x.is_streamable !== false && !x.is_stream_gated).slice(0, limit).map(x => ({ id: 'a-' + x.id, url: `${b}${x.id}/stream?app_name=Cristal`, title: String(x.title || ''), artist: String(x.user?.name || ''), album: '', dur: +x.duration || 0, art: this.https(x.artwork?.['1000x1000'] || x.artwork?.['480x480']), th: this.https(x.artwork?.['150x150']), kind: 'a' })); this.cache.set(u, o); return o;
