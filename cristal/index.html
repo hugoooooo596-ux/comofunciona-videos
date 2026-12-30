@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cristal</title>
+<meta name="claude:search" content="Reproductor de música personal con interfaz oscura de cristal y fondos animados. Se añaden canciones propias, se crean playlists y carpetas, y se personaliza todo: fondo, colores, vidrio, tipografía, visualizador y ecualizador. Parecido a Spotify, sin anuncios. Trae seis canciones de prueba.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Nunito:wght@400;600;700;800&family=Outfit:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&family=Unbounded:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><canvas id="gl"></canvas><div id="media"></div><div id="dim"></div></div>
+
+<div id="app">
+  <aside id="side" class="glass">
+    <div class="brand"><span class="logo"></span><b id="appname">Cristal</b></div>
+    <nav id="nav" aria-label="Principal"></nav>
+    <div class="libhead"><span>Tu música</span><button class="ib" data-a="newmenu" aria-label="Crear playlist o carpeta" data-i="plus"></button></div>
+    <div id="tree"></div>
+    <button class="ghost" data-a="import"><i data-i="upload"></i><span>Añadir canciones</span></button>
+  </aside>
+
+  <main id="main" class="glass"><div id="view"></div></main>
+
+  <footer id="bar" class="glass" aria-label="Reproductor">
+    <div class="np">
+      <button class="npc" data-a="now" aria-label="Abrir pantalla completa"><span id="bcv"></span></button>
+      <div class="npt" data-a="now"><b id="bt"></b><span id="bs"></span></div>
+      <button class="ib heart" data-a="favnow" aria-label="Me gusta" data-i="heart"></button>
+    </div>
+    <div class="ctl">
+      <div class="btns">
+        <button class="ib opt" data-a="shuffle" aria-label="Aleatorio" data-i="shuffle"></button>
+        <button class="ib opt" data-a="prev" aria-label="Anterior" data-i="prev"></button>
+        <button class="playb" data-a="toggle" aria-label="Reproducir"><i data-i="play"></i><i data-i="pause"></i></button>
+        <button class="ib" data-a="next" aria-label="Siguiente" data-i="next"></button>
+        <button class="ib opt" data-a="repeat" aria-label="Repetir" data-i="repeat"></button>
+      </div>
+      <div class="seek"><time class="tc">0:00</time><input type="range" id="seek" class="rng" min="0" max="1000" value="0" aria-label="Posición"><time class="td">0:00</time></div>
+    </div>
+    <div class="ext">
+      <button class="ib" data-a="now" data-t="letra" aria-label="Letra" data-i="lyrics"></button>
+      <button class="ib" data-a="now" data-t="cola" aria-label="Cola" data-i="queue"></button>
+      <button class="ib" data-a="now" data-t="sonido" aria-label="Sonido" data-i="eq"></button>
+      <span class="vol"><button class="ib" data-a="mute" aria-label="Silenciar" data-i="vol"></button><input type="range" id="vol" class="rng" min="0" max="100" value="90" aria-label="Volumen"></span>
+      <button class="ib" data-a="now" aria-label="Pantalla completa" data-i="expand"></button>
+    </div>
+    <span id="mini"><s></s></span>
+  </footer>
+
+  <nav id="tabs" class="glass" aria-label="Secciones"></nav>
+</div>
+
+<section id="now" aria-label="Ahora suena" inert>
+  <header>
+    <button class="ib" data-a="nowclose" aria-label="Cerrar" data-i="down"></button>
+    <div><small>Suena desde</small><span id="nsrc"></span></div>
+    <button class="ib" data-a="nowmenu" aria-label="Más opciones" data-i="more"></button>
+  </header>
+  <div class="nbody">
+    <div class="nmain">
+      <div id="stage"><canvas id="viz"></canvas><div id="disc"><span id="ncv"></span></div></div>
+      <div class="ninfo"><div><h2 id="nt"></h2><p id="ns"></p></div><button class="ib heart" data-a="favnow" aria-label="Me gusta" data-i="heart"></button></div>
+      <div class="wave"><canvas id="wave"></canvas><input type="range" id="wseek" min="0" max="1000" value="0" aria-label="Posición en la canción"></div>
+      <div class="wt"><time class="tc">0:00</time><time class="td">0:00</time></div>
+      <div class="btns big">
+        <button class="ib" data-a="shuffle" aria-label="Aleatorio" data-i="shuffle"></button>
+        <button class="ib" data-a="prev" aria-label="Anterior" data-i="prev"></button>
+        <button class="playb" data-a="toggle" aria-label="Reproducir"><i data-i="play"></i><i data-i="pause"></i></button>
+        <button class="ib" data-a="next" aria-label="Siguiente" data-i="next"></button>
+        <button class="ib" data-a="repeat" aria-label="Repetir" data-i="repeat"></button>
+      </div>
+      <div class="ntools"><button data-a="ntab" data-t="cola"><i data-i="queue"></i>Cola</button><button data-a="ntab" data-t="letra"><i data-i="lyrics"></i>Letra</button><button data-a="ntab" data-t="sonido"><i data-i="eq"></i>Sonido</button><button data-a="sleep"><i data-i="moon"></i><span id="slp">Temporizador</span></button></div>
+    </div>
+    <aside id="npanel" class="glass" hidden></aside>
+  </div>
+</section>
+
+<section id="studio" class="glass" aria-label="Personalizar" inert>
+  <header><h2>Personalizar</h2><claude-share></claude-share><button class="ib" data-a="undo" aria-label="Deshacer cambio" data-i="undo"></button><button class="ib" data-a="dice" aria-label="Combinación al azar" data-i="dice"></button><button class="ib" data-a="studio" aria-label="Cerrar" data-i="close"></button></header>
+  <div id="stabs" class="chips scroll"></div>
+  <div id="sbody"></div>
+</section>
+
+<div id="veil" data-a="menuclose"></div><div id="menu" role="menu"></div>
+<dialog id="dlg"><form method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+<div id="drop"><div><i data-i="upload"></i><b>Suelta aquí tu música</b></div></div>
+<input type="file" id="file" multiple accept="audio/*,.mp3,.m4a,.flac,.wav,.ogg,.opus,.aac" hidden>
+<input type="file" id="fbg" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
+<input type="file" id="fcv" accept="image/*" hidden>
+<script src="scenes.js"></script>
+<script src="data.js"></script>
+<script src="tags.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

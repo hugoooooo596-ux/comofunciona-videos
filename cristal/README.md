@@ -1,0 +1,24 @@
+# Cristal
+
+Reproductor de música personal, sin anuncios, con interfaz oscura de cristal y fondos animados. Es una web sin dependencias ni compilación.
+
+## Abrirla en local
+
+```
+cd cristal
+python3 -m http.server 8000
+```
+
+Abre `http://localhost:8000`. Publicada en un sitio con HTTPS se puede instalar en el móvil («Añadir a pantalla de inicio») y funciona sin conexión.
+
+## Archivos
+
+- `index.html`, `styles.css`: estructura y aspecto
+- `app.js`: reproductor, biblioteca, playlists, carpetas y personalización
+- `scenes.js`: los doce fondos animados (shaders WebGL)
+- `data.js`: temas, paletas, iconos, canciones de prueba y carátulas generadas
+- `tags.js`: lee título, artista, letra y carátula de MP3, M4A y FLAC
+- `sw.js`, `manifest.webmanifest`: instalación y modo sin conexión
+- `demo/`: seis canciones de prueba originales, creadas con `tools/make_demo.py`
+
+La música que añades se guarda solo en tu navegador, en ese dispositivo.
