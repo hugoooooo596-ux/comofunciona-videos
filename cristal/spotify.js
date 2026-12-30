@@ -30,8 +30,8 @@ const SPO = {
   },
   track: x => ({ id: 'p-' + x.id, sp: x.uri, url: '', title: String(x.name || ''), artist: (x.artists || []).map(a => a.name).join(', '), album: String(x.album?.name || ''), dur: (x.duration_ms || 0) / 1000, full: (x.duration_ms || 0) / 1000, rank: x.popularity || 0, year: String(x.album?.release_date || '').slice(0, 4), art: NET.https(x.album?.images?.[0]?.url), th: NET.https(x.album?.images?.[1]?.url || x.album?.images?.[0]?.url), kind: 'm' }),
   /* Spotify da diez resultados por petición */
-  async search(q, n = 10) {
-    const k = 'sp' + n + q, c = NET.cache.get(k); if (c && Date.now() - c.at < 6e5) return c.o; const P = await Promise.all(Array.from({ length: Math.min(2, Math.ceil(n / 10)) }, (_, i) => this.api('search', { q: { q: q.slice(0, 200), type: 'track', limit: 10, offset: i * 10 } }).catch(e => { if (i) return null; throw e; })));
+  async search(q, n = 10, from = 0) {
+    const k = 'sp' + n + '-' + from + q, c = NET.cache.get(k); if (c && Date.now() - c.at < 6e5) return c.o; const P = await Promise.all(Array.from({ length: Math.min(2, Math.ceil(n / 10)) }, (_, i) => this.api('search', { q: { q: q.slice(0, 200), type: 'track', limit: 10, offset: from + i * 10 } }).catch(e => { if (i) return null; throw e; })));
     const o = [...new Map(P.flatMap(d => d?.tracks?.items || []).filter(x => /^spotify:track:\w+$/.test(x?.uri) && x.is_playable !== false).map(x => [x.id, this.track(x)])).values()]; NET.cache.set(k, { o, at: Date.now() }); return o;
   },
   /* la misma canción en Spotify, para lo que venía de otro sitio */

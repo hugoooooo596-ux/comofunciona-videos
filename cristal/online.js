@@ -12,12 +12,12 @@ const NET = {
     const o = (d.results || []).filter(x => this.https(x.previewUrl)).map(x => ({ id: 'i-' + (+x.trackId || 0), url: x.previewUrl, title: String(x.trackName || ''), artist: String(x.artistName || ''), album: String(x.collectionName || ''), dur: 30, full: (x.trackTimeMillis || 0) / 1000, year: String(x.releaseDate || '').slice(0, 4), art: this.https((x.artworkUrl100 || '').replace('100x100bb', '1000x1000bb')), th: this.https((x.artworkUrl100 || '').replace('100x100bb', '200x200bb')), apple: this.https(x.trackViewUrl), kind: 'm' })); this.cache.set(u, o); return o;
   },
   dzt(x) { return { id: 'z-' + (+x.id || 0), dz: +x.id || 0, url: this.https(x.preview), title: String(x.title || ''), artist: String(x.artist?.name || ''), album: String(x.album?.title || ''), dur: 30, full: +x.duration || 0, rank: +x.rank || 0, year: '', art: this.https(x.album?.cover_xl), th: this.https(x.album?.cover_medium), kind: 'm' }; },
-  async deezer(term, limit = 12) {
-    const k = 'dz' + limit + term, c = this.cache.get(k); if (c && Date.now() - c.at < 6e5) return c.o; const d = await this.jsonp(`https://api.deezer.com/search?output=jsonp&limit=${limit}&q=${encodeURIComponent(term)}`); if (d.error) throw Error('deezer');
+  async deezer(term, limit = 12, from = 0) {
+    const k = 'dz' + limit + '-' + from + term, c = this.cache.get(k); if (c && Date.now() - c.at < 6e5) return c.o; const d = await this.jsonp(`https://api.deezer.com/search?output=jsonp&limit=${limit}&index=${from}&q=${encodeURIComponent(term)}`); if (d.error) throw Error('deezer');
     const o = (d.data || []).filter(x => this.https(x.preview)).map(x => this.dzt(x)); this.cache.set(k, { o, at: Date.now() }); return o;
   },
   /* catálogo principal, con reserva si falla */
-  songs(term, limit) { if (SPO.on) return SPO.search(term, 10); return this.deezer(term, limit).catch(() => this.itunes(term, limit)); },
+  songs(term, limit, from = 0) { if (SPO.on) return SPO.search(term, from || limit > 12 ? 20 : 10, from); return this.deezer(term, limit, from).catch(e => { if (from) throw e; return this.itunes(term, limit); }); },
   /* los fragmentos de Deezer caducan a los pocos minutos: se piden otra vez al ir a sonar */
   async fresh(t) { if (!t.dz) return t.src; const e = +/exp=(\d+)/.exec(t.src)?.[1] || 0; if (e && e * 1000 > Date.now() + 6e4) return t.src; try { return this.https((await this.jsonp(`https://api.deezer.com/track/${+t.dz}?output=jsonp`)).preview) || t.src; } catch { return t.src; } },
   /* canción a partir de un texto pegado: «Título | Artista», un enlace de Shazam o de Apple Music, o el nombre a secas */
