@@ -218,3 +218,4 @@ html:not(.gl3) #orb span{display:block;width:60%;height:60%;margin:auto;border-r
 .ytv.nowon #ncv,.ytv.nowon #viz{opacity:0!important}
 @media(max-width:640px){.ytv #npanel{top:212px;height:calc(100% - 212px - 222px)}.ytv .nbody:has(#npanel:not([hidden])) .ninfo{visibility:hidden}}
 #dlg .lk{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--acct);text-underline-offset:3px}
+.pk{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:500}.pk input{accent-color:var(--acc);width:20px;height:20px}

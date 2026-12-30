@@ -17,7 +17,7 @@ const NET = {
     const o = (d.data || []).filter(x => this.https(x.preview)).map(x => this.dzt(x)); this.cache.set(k, { o, at: Date.now() }); return o;
   },
   /* catálogo principal, con reserva si falla */
-  songs(term, limit) { return this.deezer(term, limit).catch(() => this.itunes(term, limit)); },
+  songs(term, limit) { if (SPO.on) return SPO.search(term, 10); return this.deezer(term, limit).catch(() => this.itunes(term, limit)); },
   /* los fragmentos de Deezer caducan a los pocos minutos: se piden otra vez al ir a sonar */
   async fresh(t) { if (!t.dz) return t.src; const e = +/exp=(\d+)/.exec(t.src)?.[1] || 0; if (e && e * 1000 > Date.now() + 6e4) return t.src; try { return this.https((await this.jsonp(`https://api.deezer.com/track/${+t.dz}?output=jsonp`)).preview) || t.src; } catch { return t.src; } },
   /* canción a partir de un texto pegado: «Título | Artista», un enlace de Shazam o de Apple Music, o el nombre a secas */
