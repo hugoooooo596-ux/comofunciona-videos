@@ -15,7 +15,7 @@ Abre `http://localhost:8000`. Publicada en un sitio con HTTPS se puede instalar 
 
 - `index.html`, `styles.css`: estructura y aspecto
 - `app.js`: reproductor, biblioteca, playlists, carpetas y personalización
-- `scenes.js`: los doce fondos animados (shaders WebGL)
+- `scenes.js`: los trece fondos animados (shaders WebGL), con la galaxia a resolución nativa
 - `data.js`: temas, paletas, iconos, canciones de prueba y carátulas generadas
 - `tags.js`: lee título, artista, letra y carátula de MP3, M4A y FLAC
 - `sw.js`, `manifest.webmanifest`: instalación y modo sin conexión

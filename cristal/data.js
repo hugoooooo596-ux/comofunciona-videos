@@ -19,6 +19,11 @@ const IC = {
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 const THEMES = [
+  { n: 'Galaxia roja', scene: 'galaxia', accent: '#e50914' },
+  { n: 'Galaxia blanca', scene: 'galaxia', pal: ['#ffffff', '#6d7480', '#000000'], accent: '#ffffff' },
+  { n: 'Galaxia azul', scene: 'galaxia', pal: ['#e6f2ff', '#1263e6', '#000000'], accent: '#3d8bff' },
+  { n: 'Eclipse', scene: 'acanalado', pal: ['#e01020', '#3a0508', '#000000'], accent: '#e50914' },
+  { n: 'Seda negra', scene: 'seda', pal: ['#ff3b3f', '#5a060c', '#000000'], accent: '#e50914' },
   { n: 'Brasa', scene: 'acanalado', accent: '#ffb199' },
   { n: 'Terciopelo', scene: 'seda', accent: '#ffc2c4', rad: 28, font: 'Outfit', cover: 'circle', viz: 'ring' },
   { n: 'Tarde de lluvia', scene: 'lluvia', accent: '#ffc79c', blur: 34, viz: 'wave' },
@@ -34,9 +39,9 @@ const THEMES = [
   { n: 'Grafito', scene: 'acanalado', pal: ['#c9ced6', '#4b5058', '#0b0c0f'], accent: '#ffffff', font: 'DM Mono', rad: 8, cover: 'square', viz: 'bars' },
   { n: 'Lima', scene: 'seda', pal: ['#e9ffb0', '#6b8f1e', '#0d1405'], accent: '#d9ff7a', font: 'Outfit', viz: 'bars' },
 ];
-const BASE = { speed: 1, react: .6, dim: .2, bgblur: 0, pan: true, media: null, blur: 28, tint: .42, rad: 22, shine: .6, font: 'Figtree', fs: 1, dens: 'normal', side: 'left', bar: 'card', cover: 'soft', viz: 'bars' };
-const PALS = [['#ff5a3c', '#8a1538', '#14060d'], ['#ffd1a6', '#e0633f', '#2b0d12'], ['#ffe08a', '#c98a1b', '#1b1204'], ['#9af0d2', '#1d7a68', '#04120f'], ['#8fd8ff', '#2467a8', '#05101f'], ['#c9d8ff', '#5566b8', '#0c0e24'], ['#ffb3d1', '#b0357a', '#1c0716'], ['#f3f3f3', '#6d7078', '#0b0c0f'], ['#ff8a6b', '#2f6fb0', '#05060f'], ['#d9ff7a', '#2f7d6b', '#071312'], ['#ffd9a0', '#c2536b', '#101326'], ['#f4ede4', '#2c8c99', '#081a20']];
-const ACCS = ['#ffffff', '#ffb199', '#ff8a7a', '#ffc2c4', '#ff9fc6', '#ffd6ad', '#ffe08a', '#d9ff7a', '#9af0d2', '#8fe3ff', '#b9d6ff', '#cfc6ff'];
+const BASE = { speed: 1, react: .6, dim: .12, bgblur: 0, pan: true, media: null, blur: 22, tint: .5, rad: 22, shine: .5, font: 'Figtree', fs: 1, dens: 'normal', side: 'left', bar: 'card', cover: 'vinyl', viz: 'ring', covers: 'tema', panel: 'open' };
+const PALS = [['#ffe9e4', '#e01020', '#000000'], ['#ff3b3f', '#5a060c', '#000000'], ['#ff5a3c', '#8a1538', '#14060d'], ['#ffd1a6', '#e0633f', '#2b0d12'], ['#ffe08a', '#c98a1b', '#1b1204'], ['#9af0d2', '#1d7a68', '#04120f'], ['#8fd8ff', '#2467a8', '#05101f'], ['#c9d8ff', '#5566b8', '#0c0e24'], ['#ffb3d1', '#b0357a', '#1c0716'], ['#f3f3f3', '#6d7078', '#0b0c0f'], ['#ff8a6b', '#2f6fb0', '#05060f'], ['#d9ff7a', '#2f7d6b', '#071312'], ['#ffd9a0', '#c2536b', '#101326'], ['#f4ede4', '#2c8c99', '#081a20']];
+const ACCS = ['#e50914', '#ff4d4f', '#ffffff', '#ffb199', '#ff8a7a', '#ffc2c4', '#ff9fc6', '#ffd6ad', '#ffe08a', '#d9ff7a', '#9af0d2', '#8fe3ff', '#b9d6ff', '#cfc6ff'];
 const FONTS = ['Figtree', 'Outfit', 'Space Grotesk', 'Nunito', 'Newsreader', 'Unbounded', 'DM Mono', 'system-ui'];
 
 const DEMO = [
@@ -45,19 +50,25 @@ const DEMO = [
 ].map(([f, title, artist, album, dur], i) => ({ id: 'd-' + f, src: `demo/${f}.mp3`, title, artist, album, dur, added: 1767000000000 - i * 6e7, plays: 0, last: 0, fav: i === 0 || i === 4, demo: true }));
 const SEED = {
   lists: [
-    { id: 'l1', name: 'Para concentrarse', desc: 'Sin letra y sin sobresaltos.', tracks: ['d-luz-baja', 'd-vidriera', 'd-marea', 'd-primera-nieve'], folder: 'f1', seed: 41, amb: 'Tarde de lluvia' },
-    { id: 'l2', name: 'Antes de dormir', desc: '', tracks: ['d-marea', 'd-primera-nieve'], folder: 'f1', seed: 5, amb: 'Marea alta' },
-    { id: 'l3', name: 'Conducir de noche', desc: 'Ventanillas bajadas.', tracks: ['d-kilometro-cero', 'd-ultima-planta', 'd-luz-baja'], folder: null, seed: 88, amb: 'Azotea' },
+    { id: 'l1', name: 'Para concentrarse', desc: 'Sin letra y sin sobresaltos.', tracks: ['d-luz-baja', 'd-vidriera', 'd-marea', 'd-primera-nieve'], folder: 'f1', seed: 41 },
+    { id: 'l2', name: 'Antes de dormir', desc: '', tracks: ['d-marea', 'd-primera-nieve'], folder: 'f1', seed: 5 },
+    { id: 'l3', name: 'Conducir de noche', desc: 'Ventanillas bajadas.', tracks: ['d-kilometro-cero', 'd-ultima-planta', 'd-luz-baja'], folder: null, seed: 88 },
   ], folders: [{ id: 'f1', name: 'Tranquilo', open: true }],
 };
 
 /* Carátula generada: mismo texto, misma imagen. */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ h >>> 15) >>> 0; };
 const CP = [['#f26b4e', '#ffd3b0', '#3a0f1e'], ['#e9e2d6', '#d2452f', '#1c2b3a'], ['#1f4e5f', '#f2b880', '#0b1d26'], ['#f3c14b', '#e4572e', '#29335c'], ['#b8d8d8', '#ee6352', '#14342b'], ['#7a1e3a', '#f7a29a', '#22070f'], ['#2a6f97', '#cfe8ef', '#0a2233'], ['#f7d6d0', '#8c2f5d', '#2a0c23'], ['#d8e2dc', '#5a7d5a', '#17251a'], ['#ff9e6d', '#33658a', '#10202e']];
-const covC = {};
+let covC = {}, CPX = CP, covKey = '';
+/* «Del tema»: las caratulas generadas usan negro, blanco y el color principal */
+function coverMode(mode, acc) {
+  const k = mode + acc; if (k === covKey) return false; covKey = k; covC = {};
+  const n = parseInt(acc.slice(1), 16), m = f => '#' + [n >> 16, n >> 8 & 255, n & 255].map(x => Math.round(x * f).toString(16).padStart(2, '0')).join(''), d = m(.45), e = m(.2);
+  CPX = mode === 'color' ? CP : [[acc, '#f4f1f0', '#0a0a0b'], ['#131314', acc, '#050505'], [d, acc, '#09090a'], ['#ecebea', acc, '#0c0c0d'], ['#101011', '#efeeed', acc], [acc, '#0b0b0c', e], ['#1b1b1d', '#8c8c90', acc]]; return true;
+}
 function gen(seed) {
   if (covC[seed]) return covC[seed];
-  const h = hash(seed), [a, b, c] = CP[h % CP.length], k = (h >>> 5) % 7, r = (h >>> 9) % 360, v = (h >>> 12) % 40, up = (h >>> 17) % 2;
+  const h = hash(seed), [a, b, c] = CPX[h % CPX.length], k = (h >>> 5) % 7, r = (h >>> 9) % 360, v = (h >>> 12) % 40, up = (h >>> 17) % 2;
   const P = [
     () => `<rect width="200" height="200" fill="${a}"/>` + [92, 74, 56, 38, 20].map((q, i) => `<circle cx="${40 + v * 3}" cy="${up ? 200 : 100}" r="${q * 1.5}" fill="${[b, a, c, b, a][i]}"/>`).join(''),
     () => `<rect width="200" height="200" fill="${c}"/><circle cx="100" cy="${88 + v / 2}" r="58" fill="${a}"/>` + [0, 1, 2, 3, 4, 5].map(i => `<rect y="${104 + i * 17}" width="200" height="${3 + i * 2.4}" fill="${c}"/>`).join('') + `<path d="M0 178h200v22H0z" fill="${b}"/>`,
