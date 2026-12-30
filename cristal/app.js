@@ -37,7 +37,8 @@ const cur = () => T(Q.list[Q.i]);
 const urls = new Map;
 const blobUrl = async k => { if (urls.has(k)) return urls.get(k); const b = await DB.get('blobs', k); if (!b) return null; const u = URL.createObjectURL(b); urls.set(k, u); return u; };
 const imgK = (k, seed, alt = '') => `<img class="cv" alt="${esc(alt)}" draggable="false" src="${urls.get(k) || gen(seed)}"${urls.has(k) ? '' : ` data-cv="${esc(k)}"`}>`;
-const gk = t => t.album ? t.album + '|' + t.artist : t.id, artUrl = async t => (t.cov && await blobUrl('c:' + t.id)) || t.art || gen(gk(t));
+const abs = u => new URL(u, document.baseURI).href, away = u => !/^(blob|data):/.test(u) && new URL(u, document.baseURI).origin !== location.origin;
+const gk = t => t.album ? t.album + '|' + t.artist : t.id, artUrl = async t => (t.cov && await blobUrl('c:' + t.id)) || (t.art && abs(t.art)) || gen(gk(t));
 const tc = (t, big) => !t ? `<img class="cv" alt="" src="${gen('x')}">` : t.cov ? imgK('c:' + t.id, gk(t)) : t.art ? `<img class="cv" alt="" draggable="false" data-g="${esc(gk(t))}" src="${esc(big || !t.th ? t.art : t.th)}">` : `<img class="cv" alt="" draggable="false" src="${gen(gk(t))}">`;
 document.addEventListener('error', e => { const g = e.target.dataset?.g; if (g && e.target.tagName === 'IMG') { e.target.removeAttribute('data-g'); e.target.src = gen(g); } }, true);
 const lc = l => { if (l.cm === 'img') return imgK('c:' + l.id, l.seed); if (l.cm === 'mos') { const u = [...new Map(l.tracks.map(T).filter(Boolean).map(t => [tc(t), t])).keys()]; if (u.length) return `<span class="mos">${[0, 1, 2, 3].map(i => u[i % u.length]).join('')}</span>`; } return `<img class="cv" alt="" draggable="false" src="${gen(l.seed)}">`; };
@@ -98,7 +99,7 @@ const useEl = x => { if (x === el) return; el.pause(); const v = el.volume; el =
 const EQF = [60, 170, 400, 1000, 2800, 8000, 14000], EQP = { Plano: [0, 0, 0, 0, 0, 0, 0], 'Más graves': [6, 5, 2, 0, 0, 0, 0], 'Voz clara': [-3, -1, 1, 4, 4, 1, 0], 'Más brillo': [0, 0, 0, 0, 2, 5, 6], Suave: [2, 1, 0, -1, -2, -4, -5], Potente: [5, 3, -1, -1, 1, 3, 4] };
 const fxOn = () => S.fx.eq.some(Boolean) || S.fx.rev > 0;
 function engage() {
-  if (AC || el !== a1 || (IOS && !fxOn()) || /^https:/.test(a1.src) && !a1.crossOrigin && new URL(a1.src).origin !== location.origin) return; const X = window.AudioContext || window.webkitAudioContext; if (!X) return;
+  if (AC || el !== a1 || (IOS && !fxOn()) || a1.src && !a1.crossOrigin && away(a1.src)) return; const X = window.AudioContext || window.webkitAudioContext; if (!X) return;
   AC = new X; let n = AC.createMediaElementSource(a1);
   eqN = EQF.map((f, i) => { const b = AC.createBiquadFilter(); b.type = i ? i === 6 ? 'highshelf' : 'peaking' : 'lowshelf'; b.frequency.value = f; b.Q.value = .9; n.connect(b); return n = b; });
   conv = AC.createConvolver(); const len = AC.sampleRate * 2.6 | 0, ir = AC.createBuffer(2, len, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) d[i] = (lp += (Math.random() * 2 - 1 - lp) * .4) * Math.exp(-i / len * 6); } conv.buffer = ir;
@@ -108,7 +109,7 @@ function applyFx() { A.preservesPitch = A.webkitPreservesPitch = S.fx.keep; A.de
 async function load(t, at = 0) {
   loaded = t.id; let u = t.src; if (t.dz) { root.classList.add('buf'); u = t.src = await NET.fresh(t); if (loaded !== t.id) return false; } if (!u) { u = await blobUrl('a:' + t.id); if (loaded !== t.id) return false; }
   if (!u) { toast(t.kind ? 'Esta canción no tiene fragmento para escuchar' : 'No encuentro el archivo de esta canción'); return false; }
-  const far = t.kind && /^https:/.test(u), h = far && new URL(u).host, raw = far && noCors.has(h); useEl(raw && AC ? a2 : a1); if (far && !raw) A.crossOrigin = 'anonymous'; else A.removeAttribute('crossorigin'); A.src = u; applyFx(); if (at) A.addEventListener('loadedmetadata', () => A.currentTime = at, { once: true }); env(t); return true;
+  const far = away(u), h = far && new URL(abs(u)).host, raw = far && noCors.has(h); useEl(raw && AC ? a2 : a1); if (far && !raw) A.crossOrigin = 'anonymous'; else A.removeAttribute('crossorigin'); A.src = u; applyFx(); if (at) A.addEventListener('loadedmetadata', () => A.currentTime = at, { once: true }); env(t); return true;
 }
 async function play() {
   const t = cur(); if (!t) return; clearInterval(fadeT); A.volume = S.vol; if (loaded !== t.id && !await load(t)) return;
@@ -128,7 +129,7 @@ function go(d, auto, force) {
 A.addEventListener('ended', () => { if (sleepEnd) { sleepEnd = false; sleepLabel(); go(1); setTimeout(() => A.pause(), 50); return; } if (Q.rep === 2) { A.currentTime = 0; play(); } else go(1, true); });
 for (const e of ['play', 'pause']) A.addEventListener(e, () => { playing = !A.paused; root.classList.toggle('playing', playing); marks(); if (playing) { const t = cur(); if (t && Date.now() - (t.last || 0) > 3e4) { t.plays++; t.last = Date.now(); putT(t); } } if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; });
 for (const [e, on] of [['waiting', 1], ['loadstart', 1], ['playing', 0], ['canplay', 0], ['pause', 0], ['error', 0], ['suspend', 0]]) A.addEventListener(e, () => root.classList.toggle('buf', !!on && !A.paused));
-A.addEventListener('error', () => { const t = cur(); if (t?.kind && t.src && A.crossOrigin) { noCors.add(new URL(t.src).host); load(t).then(k => k && play()); return; } if (A.src && loaded) toast('No se ha podido reproducir «' + (cur()?.title || '') + '»'); });
+A.addEventListener('error', () => { const t = cur(); if (t?.kind && t.src && A.crossOrigin && !noCors.has(new URL(abs(t.src)).host)) { noCors.add(new URL(abs(t.src)).host); load(t).then(k => k && play()); return; } if (A.src && loaded) toast('No se ha podido reproducir «' + (cur()?.title || '') + '»'); });
 A.addEventListener('loadedmetadata', () => { const t = cur(); if (t && loaded === t.id && isFinite(A.duration) && Math.abs(A.duration - t.dur) > 1) { t.dur = A.duration; putT(t); } });
 if ('mediaSession' in navigator) for (const [k, f] of Object.entries({ play, pause: () => A.pause(), nexttrack: () => go(1), previoustrack: () => go(-1), seekto: e => A.currentTime = e.seekTime })) try { navigator.mediaSession.setActionHandler(k, f); } catch { }
 
@@ -555,7 +556,7 @@ async function boot(hot) {
   await DB.open(); let ts = []; try { ts = await DB.all('tracks'); } catch { } if (!S.seeded || !DB.d && !ts.length) { for (const t of DEMO) if (!ts.some(x => x.id === t.id)) { ts.push({ ...t }); await DB.put('tracks', t.id, t).catch(() => { }); } S.seeded = true; } for (const t of ts) if (t.demo && !t.art) t.art = DEMO.find(d => d.id === t.id)?.art; TR = new Map(ts.map(t => [t.id, t]));
   if (S.q) { const { t, ...q } = S.q; Object.assign(Q, q); const id = Q.list[Q.i]; Q.list = Q.list.filter(T); Q.i = Math.max(0, Q.list.indexOf(id)); ambOff = true; if (cur()) load(cur(), t); } if (!cur() && TR.size) { const s = srcOf('list:l3').ids.length ? 'list:l3' : 'all'; Object.assign(Q, { list: srcOf(s).ids, i: 0, src: s, name: srcOf(s).name }); ambOff = true; load(cur()); }
   if (hot?.V) { V = hot.V; stab = hot.stab || stab; ltab = hot.ltab || ltab; qtext = hot.qtext || ''; } applyLook(); render(); changed(true); vol(); tick(); sleepLabel(); save(); requestAnimationFrame(frame); root.classList.add('ready'); gyro(); setTimeout(() => $('#splash')?.remove(), 1200); bd.boost = 1; ['#side', '#main', '#bar', '#tabs'].forEach((s, i) => anim($(s), [{ opacity: 0, transform: `translateY(${i ? 40 : 0}px) translateX(${i ? 0 : -40}px) scale(.97)` }, {}], 950, 250 + i * 110)); anim($('#bg'), [{ opacity: 0 }, { opacity: 1 }], 1400, 0, 'ease-out');
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude) navigator.serviceWorker.register(new URL('sw.js', location.href)).catch(() => { });
 }
 const H = window.claude?.hot; H?.snapshot?.(() => ({ V, stab, ltab, qtext })); H?.ready ? H.ready(boot) : boot(H?.data);
 }
