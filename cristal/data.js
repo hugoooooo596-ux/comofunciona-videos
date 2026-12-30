@@ -1,4 +1,4 @@
-/* Iconos, temas, paletas, canciones de prueba y carátulas generadas. */
+/* Iconos, temas, paletas y carátulas generadas. */
 const IC = {
   home: '<path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.500H7A2.500 2.500 0 0 0 4.500 7v6A2.500 2.500 0 0 0 7 15.500h1.500"/>',
@@ -45,18 +45,6 @@ const BASE = { speed: 1, react: .6, dim: .12, bgblur: 0, pan: true, media: null,
 const PALS = [['#ffe9e4', '#e01020', '#000000'], ['#ff3b3f', '#5a060c', '#000000'], ['#ff5a3c', '#8a1538', '#14060d'], ['#ffd1a6', '#e0633f', '#2b0d12'], ['#ffe08a', '#c98a1b', '#1b1204'], ['#9af0d2', '#1d7a68', '#04120f'], ['#8fd8ff', '#2467a8', '#05101f'], ['#c9d8ff', '#5566b8', '#0c0e24'], ['#ffb3d1', '#b0357a', '#1c0716'], ['#f3f3f3', '#6d7078', '#0b0c0f'], ['#ff8a6b', '#2f6fb0', '#05060f'], ['#d9ff7a', '#2f7d6b', '#071312'], ['#ffd9a0', '#c2536b', '#101326'], ['#f4ede4', '#2c8c99', '#081a20']];
 const ACCS = ['#e50914', '#ff4d4f', '#ffffff', '#ffb199', '#ff8a7a', '#ffc2c4', '#ff9fc6', '#ffd6ad', '#ffe08a', '#d9ff7a', '#9af0d2', '#8fe3ff', '#b9d6ff', '#cfc6ff'];
 const FONTS = ['Figtree', 'Outfit', 'Space Grotesk', 'Nunito', 'Newsreader', 'Unbounded', 'DM Mono', 'system-ui'];
-
-const DEMO = [
-  ['luz-baja', 'Luz baja', 'Costa Lenta', 'Sobremesa', 67.2], ['kilometro-cero', 'Kilómetro cero', 'Motel Sur', 'Carretera secundaria', 67.6], ['marea', 'Marea', 'Nácar', 'Aguas interiores', 76],
-  ['ultima-planta', 'Última planta', 'Motel Sur', 'Carretera secundaria', 69.9], ['vidriera', 'Vidriera', 'Nácar', 'Aguas interiores', 52], ['primera-nieve', 'Primera nieve', 'Costa Lenta', 'Sobremesa', 70.4],
-].map(([f, title, artist, album, dur], i) => ({ id: 'd-' + f, src: `demo/${f}.mp3`, art: `demo/${f}.jpg`, title, artist, album, dur, added: 1767000000000 - i * 6e7, plays: 0, last: 0, fav: i === 0 || i === 4, demo: true }));
-const SEED = {
-  lists: [
-    { id: 'l1', name: 'Para concentrarse', desc: 'Sin letra y sin sobresaltos.', tracks: ['d-luz-baja', 'd-vidriera', 'd-marea', 'd-primera-nieve'], folder: 'f1', seed: 41 },
-    { id: 'l2', name: 'Antes de dormir', desc: '', tracks: ['d-marea', 'd-primera-nieve'], folder: 'f1', seed: 5 },
-    { id: 'l3', name: 'Conducir de noche', desc: 'Ventanillas bajadas.', tracks: ['d-kilometro-cero', 'd-ultima-planta', 'd-luz-baja'], folder: null, seed: 88 },
-  ], folders: [{ id: 'f1', name: 'Tranquilo', open: true }],
-};
 
 /* Carátula generada: mismo texto, misma imagen. */
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ h >>> 15) >>> 0; };
