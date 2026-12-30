@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cristal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{height:100%;margin:0;background:#000;color:#fff;font:500 1rem/1.5 system-ui,sans-serif}body{display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;box-sizing:border-box}
+span{display:flex;gap:7px;height:54px;align-items:center}s{width:7px;height:100%;border-radius:7px;background:#e50914;animation:a 1s ease-in-out infinite alternate}s:nth-child(2){animation-delay:-.7s}s:nth-child(3){animation-delay:-.35s}s:nth-child(4){animation-delay:-.9s}s:nth-child(5){animation-delay:-.5s}@keyframes a{from{transform:scaleY(.2)}}
+p{margin:0;max-width:30ch;color:rgba(255,255,255,.8)}button{font:inherit;font-weight:600;color:#fff;background:#e50914;border:0;border-radius:99px;padding:12px 24px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<span aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></span><p id="m" role="status">Preparando Cristal</p><button id="b" hidden>Reintentar</button>
+<script>
+/* primera visita: guarda la app en el móvil y la abre */
+(async () => {
+  const say = t => { m.textContent = t; b.hidden = false; }; b.onclick = () => location.reload();
+  if (!('serviceWorker' in navigator)) return say('Abre esta página en Safari, sin navegación privada.');
+  try {
+    const n = +sessionStorage.n || 0; if (n > 2) { sessionStorage.removeItem('n'); return say('No he podido terminar. Revisa tu internet.'); }
+    const r = await navigator.serviceWorker.register('sw.js'); const w = r.installing || r.waiting || r.active;
+    await new Promise((ok, no) => { const f = () => w.state === 'activated' ? ok() : w.state === 'redundant' ? no() : 0; w.onstatechange = f; f(); setTimeout(no, 60000); });
+    sessionStorage.n = n + 1; location.reload();
+  } catch { say('No he podido descargar la app. Revisa tu internet.'); }
+})();
+</script>
+</body>
+</html>
