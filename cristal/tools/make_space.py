@@ -9,7 +9,7 @@ RETRY = '<script>addEventListener("error",e=>{const t=e.target;if(/^(SCRIPT|LINK
 h = (here / 'index.html').read_text()
 h = h.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<script>document.write(\'<link rel="manifest" href="\'+new URL("manifest.webmanifest",location.href)+\'">\')</script>\n{RETRY}\n<base href="{cdn}">', 1).replace('<link rel="manifest" href="manifest.webmanifest">\n', '', 1)
 (out / 'index.html').write_text(h)
-(out / 'sw.js').write_text(f"self.CDN = '{cdn}';\nimportScripts(self.CDN + 'sw.js');\n")
+(out / 'sw.js').write_text(f"self.CDN = '{cdn}';\n" + (here / 'sw.js').read_text())
 m = json.loads((here / 'manifest.webmanifest').read_text()); m['start_url'] = './index.html'; m['id'] = './'
 for i in m['icons']: i['src'] = cdn + i['src']
 (out / 'manifest.webmanifest').write_text(json.dumps(m, ensure_ascii=False))
